@@ -1,0 +1,100 @@
+/* ARU Math Workout — structural styles + animations.
+   Theme colors are applied inline from the JS token system. */
+
+page {
+  width: 100%;
+  height: 100%;
+}
+
+view {
+  display: flex;
+  flex-direction: column;
+  box-sizing: border-box;
+}
+
+@keyframes aru-grow {
+  from {
+    transform: scale(0.92);
+    opacity: 0.4;
+  }
+  to {
+    transform: scale(1);
+    opacity: 1;
+  }
+}
+
+@keyframes aru-fade {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes aru-rise {
+  from {
+    transform: translateY(14px);
+    opacity: 0;
+  }
+  to {
+    transform: translateY(0);
+    opacity: 1;
+  }
+}
+
+@keyframes aru-pulse {
+  0%,
+  100% {
+    transform: scale(1);
+  }
+  50% {
+    transform: scale(1.045);
+  }
+}
+
+@keyframes aru-ring-fill {
+  from {
+    stroke-dashoffset: 220;
+  }
+}
+
+.aru-pressable {
+  transition-property: transform, opacity;
+  transition-duration: 110ms;
+  transition-timing-function: ease;
+}
+
+.aru-pressable:active,
+.aru-pressable.ui-active {
+  transform: scale(0.955);
+  opacity: 0.92;
+}
+
+.ui-disabled {
+  opacity: 0.55;
+}
+
+.aru-grow {
+  animation-name: aru-grow;
+  animation-duration: 260ms;
+  animation-timing-function: cubic-bezier(0.2, 0.8, 0.3, 1);
+}
+
+.aru-fade {
+  animation-name: aru-fade;
+  animation-duration: 240ms;
+}
+
+.aru-rise {
+  animation-name: aru-rise;
+  animation-duration: 300ms;
+  animation-timing-function: cubic-bezier(0.2, 0.8, 0.3, 1);
+}
+
+.aru-pulse {
+  animation-name: aru-pulse;
+  animation-duration: 900ms;
+  animation-iteration-count: infinite;
+  animation-timing-function: ease-in-out;
+}

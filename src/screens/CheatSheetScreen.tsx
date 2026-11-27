@@ -1,0 +1,393 @@
+import { useState } from '@lynx-js/react';
+import { Screen, Card, SectionHeader, Button, Chip } from '../components/UI.js';
+import { Icon } from '../components/Icon.js';
+import { useApp, type CheatSheetKind } from '../app/providers/AppStore.js';
+import type { MessageKey } from '../services/localization/index.js';
+
+export type { CheatSheetKind };
+
+interface Cell {
+  id: string;
+  top: string;
+  value: string;
+  note?: string;
+}
+
+const NON_PERFECT_ROOTS: ReadonlyArray<[number, string]> = [
+  [2, '1.414'], [3, '1.732'], [5, '2.236'], [6, '2.449'], [7, '2.646'],
+  [8, '2.828'], [10, '3.162'], [11, '3.317'], [12, '3.464'], [13, '3.606'],
+  [14, '3.742'], [15, '3.873'],
+];
+
+const FRACTION_BENCHMARKS: ReadonlyArray<[string, string, string]> = [
+  ['1/2', '50%', '0.5'],
+  ['1/3', '33.33%', '0.3333'],
+  ['2/3', '66.67%', '0.6667'],
+  ['1/4', '25%', '0.25'],
+  ['3/4', '75%', '0.75'],
+  ['1/5', '20%', '0.2'],
+  ['2/5', '40%', '0.4'],
+  ['3/5', '60%', '0.6'],
+  ['4/5', '80%', '0.8'],
+  ['1/6', '16.67%', '0.1667'],
+  ['5/6', '83.33%', '0.8333'],
+  ['1/7', '14.29%', '0.1429'],
+  ['2/7', '28.57%', '0.2857'],
+  ['3/7', '42.86%', '0.4286'],
+  ['1/8', '12.5%', '0.125'],
+  ['3/8', '37.5%', '0.375'],
+  ['5/8', '62.5%', '0.625'],
+  ['7/8', '87.5%', '0.875'],
+  ['1/9', '11.11%', '0.1111'],
+  ['2/9', '22.22%', '0.2222'],
+  ['1/10', '10%', '0.1'],
+  ['3/10', '30%', '0.3'],
+  ['7/10', '70%', '0.7'],
+  ['9/10', '90%', '0.9'],
+  ['1/11', '9.09%', '0.0909'],
+  ['1/12', '8.33%', '0.0833'],
+  ['5/12', '41.67%', '0.4167'],
+  ['1/15', '6.67%', '0.0667'],
+  ['1/16', '6.25%', '0.0625'],
+  ['3/16', '18.75%', '0.1875'],
+  ['1/20', '5%', '0.05'],
+  ['1/25', '4%', '0.04'],
+  ['1/40', '2.5%', '0.025'],
+  ['1/50', '2%', '0.02'],
+];
+
+const PCT_TO_FRACTION: ReadonlyArray<[string, string]> = [
+  ['2%', '1/50'], ['2.5%', '1/40'], ['4%', '1/25'], ['5%', '1/20'],
+  ['6.25%', '1/16'], ['8.33%', '1/12'], ['10%', '1/10'], ['11.11%', '1/9'],
+  ['12.5%', '1/8'], ['14.29%', '1/7'], ['15%', '3/20'], ['16.67%', '1/6'],
+  ['20%', '1/5'], ['25%', '1/4'], ['30%', '3/10'], ['33.33%', '1/3'],
+  ['35%', '7/20'], ['37.5%', '3/8'], ['40%', '2/5'], ['45%', '9/20'],
+  ['50%', '1/2'], ['60%', '3/5'], ['62.5%', '5/8'], ['66.67%', '2/3'],
+  ['70%', '7/10'], ['75%', '3/4'], ['80%', '4/5'], ['83.33%', '5/6'],
+  ['87.5%', '7/8'], ['90%', '9/10'], ['125%', '5/4'], ['150%', '3/2'],
+];
+
+const MUL_SHORTCUTS: ReadonlyArray<Cell> = [
+  { id: 'ms-5', top: 'Multiply by 5', value: 'x 10 / 2', note: '46 x 5 = 230' },
+  { id: 'ms-9', top: 'Multiply by 9', value: 'x 10 - N', note: '34 x 9 = 340 - 34 = 306' },
+  { id: 'ms-11', top: 'Multiply by 11', value: 'A (A+B) B', note: '43 x 11 = 473' },
+  { id: 'ms-25', top: 'Multiply by 25', value: 'x 100 / 4', note: '48 x 25 = 1200' },
+  { id: 'ms-50', top: 'Multiply by 50', value: 'x 100 / 2', note: '68 x 50 = 3400' },
+  { id: 'ms-99', top: 'Multiply by 99', value: 'x 100 - N', note: '57 x 99 = 5643' },
+  { id: 'ms-125', top: 'Multiply by 125', value: 'x 1000 / 8', note: '32 x 125 = 4000' },
+  { id: 'ms-sq5', top: 'Square ending in 5', value: 'N(N+1) | 25', note: '75^2 = 5625' },
+  { id: 'ms-sq50', top: 'Square near 50', value: '(25+d) | d^2', note: '46^2 = 2116' },
+  { id: 'ms-n100', top: 'Product near 100', value: '(a+d2) | d1*d2', note: '97 x 94 = 9118' },
+];
+
+type PowerBase = 2 | 3 | 5 | 10;
+
+function tableCells(table: number): Cell[] {
+  const cells: Cell[] = [];
+  for (let n = 1; n <= 50; n++) {
+    cells.push({ id: `t-${n}`, top: `${n} × ${table}`, value: `${n * table}` });
+  }
+  return cells;
+}
+
+function squareCells(): Cell[] {
+  const cells: Cell[] = [];
+  for (let n = 1; n <= 100; n++) {
+    cells.push({ id: `s-${n}`, top: `${n}²`, value: `${n * n}` });
+  }
+  return cells;
+}
+
+function cubeCells(): Cell[] {
+  const cells: Cell[] = [];
+  for (let n = 1; n <= 50; n++) {
+    cells.push({ id: `c-${n}`, top: `${n}³`, value: `${n * n * n}` });
+  }
+  return cells;
+}
+
+function squareRootCells(): Cell[] {
+  const cells: Cell[] = [];
+  for (let n = 1; n <= 100; n++) {
+    cells.push({ id: `rs-${n}`, top: `√${n * n}`, value: `${n}` });
+  }
+  for (const [n, approx] of NON_PERFECT_ROOTS) {
+    cells.push({ id: `rns-${n}`, top: `√${n}`, value: `≈ ${approx}` });
+  }
+  return cells;
+}
+
+function cubeRootCells(): Cell[] {
+  const cells: Cell[] = [];
+  for (let n = 1; n <= 50; n++) {
+    cells.push({ id: `rc-${n}`, top: `∛${n * n * n}`, value: `${n}` });
+  }
+  return cells;
+}
+
+function powerCells(base: PowerBase): Cell[] {
+  const maxExp = base === 2 ? 16 : base === 3 ? 10 : base === 5 ? 8 : 12;
+  const cells: Cell[] = [];
+  for (let exp = 1; exp <= maxExp; exp++) {
+    cells.push({ id: `p-${base}-${exp}`, top: `${base}^${exp}`, value: `${Math.pow(base, exp)}` });
+  }
+  return cells;
+}
+
+function metaForKind(kind: CheatSheetKind): {
+  titleKey: MessageKey;
+  subtitleKey: MessageKey;
+  mode: Parameters<typeof CheatSheetScreen>[0]['kind'] extends never ? never : 'tables' | 'squares' | 'cubes' | 'square_roots' | 'cube_roots' | 'fractions' | 'percentages' | 'decimals' | 'exponents' | 'multiplication';
+} {
+  switch (kind) {
+    case 'tables':
+      return { titleKey: 'learn.sheet.tables', subtitleKey: 'learn.sheet.tablesRange', mode: 'tables' };
+    case 'squares':
+      return { titleKey: 'learn.sheet.squares', subtitleKey: 'learn.sheet.squaresRange', mode: 'squares' };
+    case 'cubes':
+      return { titleKey: 'learn.sheet.cubes', subtitleKey: 'learn.sheet.cubesRange', mode: 'cubes' };
+    case 'square_roots':
+    case 'roots':
+      return { titleKey: 'learn.sheet.squareRoots', subtitleKey: 'learn.sheet.squareRootsRange', mode: 'square_roots' };
+    case 'cube_roots':
+      return { titleKey: 'learn.sheet.cubeRoots', subtitleKey: 'learn.sheet.cubeRootsRange', mode: 'cube_roots' };
+    case 'frac_to_pct':
+      return { titleKey: 'learn.sheet.fracToPct', subtitleKey: 'learn.sheet.fracToPctRange', mode: 'fractions' };
+    case 'pct_to_frac':
+      return { titleKey: 'learn.sheet.pctToFrac', subtitleKey: 'learn.sheet.pctToFracRange', mode: 'percentages' };
+    case 'decimals':
+      return { titleKey: 'learn.sheet.decimals', subtitleKey: 'learn.sheet.decimalsRange', mode: 'decimals' };
+    case 'powers':
+      return { titleKey: 'learn.sheet.powers', subtitleKey: 'learn.sheet.powersRange', mode: 'exponents' };
+    case 'mul_shortcuts':
+      return { titleKey: 'learn.sheet.mulShortcuts', subtitleKey: 'learn.sheet.mulShortcutsRange', mode: 'multiplication' };
+  }
+}
+
+/** Reference library: tables 1-50, squares 1-100, cubes 1-50, roots, conversions, powers, shortcuts. */
+export function CheatSheetScreen({ kind, table }: { kind: CheatSheetKind; table?: number }) {
+  const { t, theme, push, pop, tapFeedback } = useApp();
+  const [selectedTable, setSelectedTable] = useState<number | undefined>(table);
+  const [powerBase, setPowerBase] = useState<PowerBase>(2);
+
+  const needsPicker = kind === 'tables' && selectedTable === undefined;
+  const meta = metaForKind(kind);
+
+  let cells: Cell[] = [];
+  if (!needsPicker) {
+    switch (kind) {
+      case 'tables':
+        cells = tableCells(selectedTable ?? 1);
+        break;
+      case 'squares':
+        cells = squareCells();
+        break;
+      case 'cubes':
+        cells = cubeCells();
+        break;
+      case 'square_roots':
+      case 'roots':
+        cells = squareRootCells();
+        break;
+      case 'cube_roots':
+        cells = cubeRootCells();
+        break;
+      case 'frac_to_pct':
+        cells = FRACTION_BENCHMARKS.map(([f, p, d], i) => ({
+          id: `fp-${i}`,
+          top: f,
+          value: p,
+          note: d,
+        }));
+        break;
+      case 'pct_to_frac':
+        cells = PCT_TO_FRACTION.map(([p, f], i) => ({
+          id: `pf-${i}`,
+          top: p,
+          value: f,
+        }));
+        break;
+      case 'decimals':
+        cells = FRACTION_BENCHMARKS.map(([f, p, d], i) => ({
+          id: `dec-${i}`,
+          top: f,
+          value: d,
+          note: p,
+        }));
+        break;
+      case 'powers':
+        cells = powerCells(powerBase);
+        break;
+      case 'mul_shortcuts':
+        cells = MUL_SHORTCUTS.slice();
+        break;
+    }
+  }
+
+  const isWideCell = kind === 'mul_shortcuts';
+  const twoCol = kind === 'frac_to_pct' || kind === 'pct_to_frac' || kind === 'decimals' || kind === 'powers';
+
+  const practice = () => {
+    'background only';
+    tapFeedback();
+    if (kind === 'tables') {
+      push({ name: 'config', mode: 'tables', table: selectedTable });
+      return;
+    }
+    push({ name: 'config', mode: meta.mode });
+  };
+
+  return (
+    <Screen
+      title={t(meta.titleKey)}
+      subtitle={
+        needsPicker
+          ? t('learn.tableRange')
+          : kind === 'tables'
+            ? t('learn.tableOf', { n: selectedTable ?? 1 })
+            : t(meta.subtitleKey)
+      }
+      onBack={pop}
+    >
+      {needsPicker ? (
+        <view style={{ display: 'flex', flexDirection: 'column' }}>
+          <SectionHeader title={t('config.table')} />
+          <view style={{ display: 'flex', flexDirection: 'row', flexWrap: 'wrap', gap: '8px' }}>
+            {Array.from({ length: 50 }, (_, i) => i + 1).map((n) => (
+              <view
+                key={n}
+                bindtap={() => {
+                  tapFeedback();
+                  setSelectedTable(n);
+                }}
+                className="aru-pressable"
+                style={{
+                  width: '18%',
+                  minWidth: '52px',
+                  flexGrow: 1,
+                  height: '52px',
+                  borderRadius: '16px',
+                  backgroundColor: theme.glassSurface,
+                  backgroundImage: theme.glassGradient,
+                  borderWidth: '1px',
+                  borderStyle: 'solid',
+                  borderColor: theme.glassBorder,
+                  boxShadow: theme.shadowUp,
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                }}
+              >
+                <text style={{ fontSize: '17px', fontWeight: '700', color: theme.text }}>{`${n}`}</text>
+              </view>
+            ))}
+          </view>
+        </view>
+      ) : (
+        <view style={{ display: 'flex', flexDirection: 'column' }}>
+          {kind === 'tables' ? (
+            <view style={{ display: 'flex', flexDirection: 'row', alignItems: 'center', marginTop: '8px' }}>
+              <Chip
+                label={t('config.table')}
+                icon="grid"
+                onPress={() => setSelectedTable(undefined)}
+              />
+            </view>
+          ) : null}
+
+          {kind === 'powers' ? (
+            <view style={{ display: 'flex', flexDirection: 'row', flexWrap: 'wrap', marginTop: '8px' }}>
+              {([2, 3, 5, 10] as const).map((b) => (
+                <Chip
+                  key={b}
+                  label={`${b}^n`}
+                  active={powerBase === b}
+                  onPress={() => setPowerBase(b)}
+                />
+              ))}
+            </view>
+          ) : null}
+
+          <SectionHeader
+            title={kind === 'tables' ? t('learn.tableOf', { n: selectedTable ?? 1 }) : t(meta.titleKey)}
+          />
+          <view
+            style={{
+              display: 'flex',
+              flexDirection: 'row',
+              flexWrap: 'wrap',
+              gap: '8px',
+            }}
+          >
+            {cells.map((cell) => (
+              <view
+                key={cell.id}
+                style={{
+                  width: isWideCell ? '100%' : twoCol ? '48.5%' : '31%',
+                  minWidth: isWideCell ? '100%' : twoCol ? '140px' : '90px',
+                  flexGrow: 1,
+                  paddingTop: '11px',
+                  paddingBottom: '11px',
+                  paddingLeft: '10px',
+                  paddingRight: '10px',
+                  borderRadius: '16px',
+                  backgroundColor: theme.glassSurface,
+                  backgroundImage: theme.glassGradient,
+                  borderWidth: '1px',
+                  borderStyle: 'solid',
+                  borderColor: theme.glassBorder,
+                  boxShadow: theme.shadowUp,
+                  display: 'flex',
+                  flexDirection: 'column',
+                  alignItems: isWideCell ? 'flex-start' : 'center',
+                }}
+              >
+                <text style={{ fontSize: '12px', color: theme.muted }}>{cell.top}</text>
+                <text
+                  style={{
+                    fontSize: isWideCell ? '16px' : '17px',
+                    fontWeight: '800',
+                    color: theme.primary,
+                    marginTop: '3px',
+                  }}
+                >
+                  {cell.value}
+                </text>
+                {cell.note ? (
+                  <text style={{ fontSize: '11.5px', color: theme.muted, marginTop: '2px' }}>
+                    {cell.note}
+                  </text>
+                ) : null}
+              </view>
+            ))}
+          </view>
+
+          <view style={{ marginTop: '18px' }}>
+            <Card
+              style={{
+                flexDirection: 'row',
+                alignItems: 'center',
+                padding: '14px',
+                backgroundColor: `${theme.primary}12`,
+                borderWidth: '1px',
+                borderStyle: 'solid',
+                borderColor: `${theme.primary}2E`,
+              }}
+            >
+              <Icon name="sparkle" size={18} color={theme.primary} style={{ marginRight: '10px' }} />
+              <text style={{ flexGrow: 1, flexShrink: 1, flexBasis: '0px', fontSize: '13px', color: theme.primary, lineHeight: '19px' }}>
+                {t('learn.practice')}
+              </text>
+            </Card>
+          </view>
+
+          <view style={{ marginTop: '14px' }}>
+            <Button label={t('learn.practiceStart')} onPress={practice} icon="play" size="lg" />
+          </view>
+        </view>
+      )}
+
+      <view style={{ height: '20px' }} />
+    </Screen>
+  );
+}

@@ -1,0 +1,252 @@
+import { useState } from '@lynx-js/react';
+import { Screen, Card, SectionHeader, StatTile, EmptyState, SegmentedControl } from '../components/UI.js';
+import { Icon } from '../components/Icon.js';
+import {
+  WeeklyLineChart,
+  AccuracyBars,
+  ActivityHeatmap,
+  MasteryBars,
+} from '../components/Charts.js';
+import { useApp } from '../app/providers/AppStore.js';
+import {
+  categoryAccuracy,
+  dailySeries,
+  difficultyAccuracy,
+  masteredTableCount,
+  tableMastery,
+} from '../services/analytics/selectors.js';
+import { lastDays } from '../utils/date.js';
+import { getMode, isModeId } from '../features/modes.js';
+import type { ModeId } from '../features/types.js';
+import type { MessageKey } from '../services/localization/index.js';
+
+type Range = 'week' | 'month';
+
+function formatMs(ms: number): string {
+  if (ms <= 0) return '—';
+  if (ms < 1000) return `${Math.round(ms)}ms`;
+  return `${(ms / 1000).toFixed(1)}s`;
+}
+
+/** Analytics dashboard: weekly line trend, accuracy, activity, mastery. */
+export function ProgressScreen() {
+  const { t, theme, profile, setTab } = useApp();
+  const [range, setRange] = useState<Range>('week');
+
+  if (profile.totalSessions === 0) {
+    return (
+      <Screen title={t('progress.title')} subtitle={t('progress.subtitle')}>
+        <EmptyState
+          icon="progress"
+          title={t('progress.empty.title')}
+          body={t('progress.empty.body')}
+          actionLabel={t('progress.empty.cta')}
+          onAction={() => setTab('practice')}
+        />
+      </Screen>
+    );
+  }
+
+  const series = dailySeries(profile, range === 'week' ? 7 : 30);
+
+  // Week: one point per day. Month: six 5-day buckets.
+  const chartData =
+    range === 'week'
+      ? series.map((point) => point.questions)
+      : Array.from({ length: 6 }, (_, bucket) =>
+          series.slice(bucket * 5, bucket * 5 + 5).reduce((sum, p) => sum + p.questions, 0),
+        );
+  const chartLabels =
+    range === 'week'
+      ? series.map((point) =>
+          t(
+            ['chart.mon', 'chart.tue', 'chart.wed', 'chart.thu', 'chart.fri', 'chart.sat', 'chart.sun'][
+              point.weekday
+            ] as MessageKey,
+          ),
+        )
+      : Array.from({ length: 6 }, (_, bucket) => {
+          const first = series[bucket * 5];
+          if (!first) return '';
+          return `${Number(first.date.slice(8, 10))}`;
+        });
+
+  const subjectRows = categoryAccuracy(profile)
+    .filter((bucket) => isModeId(bucket.key))
+    .slice(0, 8)
+    .map((bucket) => ({
+      label: t(getMode(bucket.key as ModeId).labelKey as MessageKey),
+      value: bucket.accuracy,
+    }));
+
+  const difficultyRows = difficultyAccuracy(profile).map((bucket) => ({
+    label: t(`difficulty.${bucket.key}` as MessageKey),
+    value: bucket.accuracy,
+  }));
+
+  const heatmapDays = lastDays(84).map((date) => ({
+    key: date,
+    count: profile.daily[date]?.count ?? 0,
+  }));
+
+  const tables = tableMastery(profile);
+  const mastered = masteredTableCount(profile);
+
+  const overallAccuracy =
+    profile.totalQuestions > 0
+      ? Math.round((profile.totalCorrect / profile.totalQuestions) * 100)
+      : 0;
+  const overallQpm =
+    profile.totalQuestions > 0 && profile.totalMs > 0
+      ? Math.round((profile.totalQuestions * 600000) / profile.totalMs) / 10
+      : 0;
+
+  return (
+    <Screen title={t('progress.title')} subtitle={t('progress.subtitle')}>
+      {/* range switch */}
+      <SegmentedControl<Range>
+        value={range}
+        onChange={setRange}
+        options={[
+          { value: 'week', label: t('progress.range.week') },
+          { value: 'month', label: t('progress.range.month') },
+        ]}
+      />
+
+      {/* headline stats */}
+      <view style={{ display: 'flex', flexDirection: 'row', marginTop: '14px' }}>
+        <StatTile label={t('progress.sessions')} value={`${profile.totalSessions}`} icon="calendar" />
+        <StatTile
+          label={t('progress.solved')}
+          value={`${profile.totalQuestions}`}
+          icon="check"
+          accent={theme.success}
+        />
+      </view>
+      <view style={{ display: 'flex', flexDirection: 'row' }}>
+        <StatTile
+          label={t('progress.correct')}
+          value={`${profile.totalCorrect}`}
+          icon="target"
+          accent={theme.primary}
+        />
+        <StatTile
+          label={t('progress.incorrect')}
+          value={`${profile.totalQuestions - profile.totalCorrect}`}
+          icon="close"
+          accent={theme.error}
+        />
+      </view>
+      <view style={{ display: 'flex', flexDirection: 'row' }}>
+        <StatTile
+          label={t('progress.avgTime')}
+          value={formatMs(profile.totalQuestions > 0 ? profile.totalMs / profile.totalQuestions : 0)}
+          icon="clock"
+          accent={theme.primarySoft}
+        />
+        <StatTile
+          label={t('progress.fastest')}
+          value={formatMs(profile.fastestMs)}
+          icon="zap"
+          accent={theme.warning}
+        />
+      </view>
+      <view style={{ display: 'flex', flexDirection: 'row' }}>
+        <StatTile
+          label={t('progress.qpm')}
+          value={`${overallQpm}`}
+          icon="bolt"
+          accent={theme.primary}
+        />
+        <StatTile
+          label={t('home.stats.accuracy')}
+          value={`${overallAccuracy}%`}
+          icon="target"
+          accent={theme.success}
+        />
+      </view>
+
+      {/* weekly performance line chart */}
+      <SectionHeader title={t('progress.chart.weekly')} />
+      <Card style={{ alignItems: 'center', paddingTop: '16px', paddingBottom: '16px' }}>
+        <WeeklyLineChart data={chartData} labels={chartLabels} />
+      </Card>
+
+      {/* accuracy by subject */}
+      <SectionHeader title={t('progress.chart.accuracy')} />
+      <Card>
+        {subjectRows.length > 0 ? (
+          <AccuracyBars rows={subjectRows} />
+        ) : (
+          <text style={{ fontSize: '13px', color: theme.muted }}>{t('progress.noData')}</text>
+        )}
+      </Card>
+
+      {/* difficulty performance */}
+      <SectionHeader title={t('progress.difficultyPerformance')} />
+      <Card>
+        {difficultyRows.length > 0 ? (
+          <AccuracyBars rows={difficultyRows} />
+        ) : (
+          <text style={{ fontSize: '13px', color: theme.muted }}>{t('progress.noData')}</text>
+        )}
+        <view
+          style={{
+            display: 'flex',
+            flexDirection: 'row',
+            alignItems: 'center',
+            gap: '6px',
+            marginTop: '14px',
+            paddingTop: '12px',
+            borderTopWidth: '1px',
+            borderTopStyle: 'solid',
+            borderTopColor: theme.hairline,
+          }}
+        >
+          <Icon name="target" size={14} color={theme.primary} />
+          <text style={{ fontSize: '12.5px', color: theme.muted }}>
+            {`${t('home.stats.accuracy')}: ${overallAccuracy}% · ${t('progress.best')} ${Math.max(
+              ...difficultyRows.map((r) => r.value),
+              0,
+            )}%`}
+          </text>
+        </view>
+      </Card>
+
+      {/* activity heatmap */}
+      <SectionHeader title={t('progress.chart.activity')} />
+      <Card style={{ alignItems: 'center', paddingTop: '16px', paddingBottom: '16px' }}>
+        <ActivityHeatmap days={heatmapDays} />
+        <view style={{ display: 'flex', flexDirection: 'row', alignItems: 'center', gap: '6px', marginTop: '12px' }}>
+          <text style={{ fontSize: '11px', color: theme.muted }}>{t('chart.noActivity')}</text>
+          <view style={{ width: '12px', height: '12px', borderRadius: '4px', backgroundColor: theme.inset }} />
+          <view style={{ width: '12px', height: '12px', borderRadius: '4px', backgroundColor: `${theme.primary}55` }} />
+          <view style={{ width: '12px', height: '12px', borderRadius: '4px', backgroundColor: theme.primarySoft }} />
+          <view style={{ width: '12px', height: '12px', borderRadius: '4px', backgroundColor: theme.primary }} />
+        </view>
+      </Card>
+
+      {/* table mastery */}
+      <SectionHeader title={t('progress.tableMastery')} />
+      <Card>
+        {tables.length > 0 ? (
+          <view style={{ display: 'flex', flexDirection: 'column' }}>
+            <text style={{ fontSize: '13px', color: theme.muted, marginBottom: '12px' }}>
+              {`${mastered} · ${t('progress.best')} 90%`}
+            </text>
+            <MasteryBars
+              rows={tables.slice(0, 15).map((stat) => ({
+                label: t('learn.tableOf', { n: stat.table }),
+                value: stat.accuracy,
+              }))}
+            />
+          </view>
+        ) : (
+          <text style={{ fontSize: '13px', color: theme.muted }}>{t('progress.noData')}</text>
+        )}
+      </Card>
+
+      <view style={{ height: '20px' }} />
+    </Screen>
+  );
+}
