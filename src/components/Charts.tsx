@@ -10,6 +10,7 @@
  * exactly like the icon set, so nothing depends on web charting.
  */
 import { useApp } from '../app/providers/AppStore.js';
+import { useViewport } from '../utils/viewport.js';
 
 function escapeXml(value: string): string {
   return value
@@ -31,6 +32,7 @@ export function WeeklyLineChart({
   unit?: string;
 }) {
   const { theme } = useApp();
+  const { chartWidth } = useViewport();
   const width = 300;
   const height = 142;
   const padX = 18;
@@ -85,10 +87,11 @@ export function WeeklyLineChart({
     '',
   )}</svg>`;
 
+  const renderedH = Math.round((chartWidth * height) / width);
   return (
     <svg
       content={markup}
-      style={{ width: '100%', maxWidth: '420px', height: '150px' }}
+      style={{ width: `${chartWidth}px`, height: `${renderedH}px` }}
     />
   );
 }
@@ -107,6 +110,7 @@ export function WeeklyBarChart({
   highlightIndex?: number;
 }) {
   const { theme } = useApp();
+  const { chartWidth } = useViewport();
   const width = 300;
   const height = 132;
   const padX = 10;
@@ -157,10 +161,11 @@ export function WeeklyBarChart({
     '',
   )}</svg>`;
 
+  const renderedH = Math.round((chartWidth * height) / width);
   return (
     <svg
       content={markup}
-      style={{ width: '100%', maxWidth: '420px', height: '150px' }}
+      style={{ width: `${chartWidth}px`, height: `${renderedH}px` }}
     />
   );
 }
@@ -216,6 +221,7 @@ export function AccuracyBars({ rows }: { rows: Array<{ label: string; value: num
 /** `days` is oldest-first, 12 weeks x 7 days = 84 entries. */
 export function ActivityHeatmap({ days }: { days: Array<{ key: string; count: number }> }) {
   const { theme } = useApp();
+  const { chartWidth } = useViewport();
   const max = Math.max(1, ...days.map((d) => d.count));
   const cell = 16;
   const gap = 4;
@@ -246,10 +252,11 @@ export function ActivityHeatmap({ days }: { days: Array<{ key: string; count: nu
     '',
   )}</svg>`;
 
+  const renderedH = Math.round((chartWidth * height) / width);
   return (
     <svg
       content={markup}
-      style={{ width: '100%', maxWidth: '420px', height: '150px' }}
+      style={{ width: `${chartWidth}px`, height: `${renderedH}px` }}
     />
   );
 }

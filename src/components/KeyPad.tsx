@@ -1,6 +1,7 @@
 import type { CSSProperties } from '@lynx-js/types';
 import { Button as LynxButton } from '@lynx-js/lynx-ui';
 import { useApp } from '../app/providers/AppStore.js';
+import { useViewport } from '../utils/viewport.js';
 import { Icon } from './Icon.js';
 import type { KeypadKind } from '../features/types.js';
 
@@ -103,6 +104,7 @@ export function KeyPad({
   disabled = false,
 }: KeyPadProps) {
   const { theme, tapFeedback, appendKey } = useApp();
+  const vp = useViewport();
 
   const press = (key: string) => {
     if (disabled) return;
@@ -115,14 +117,18 @@ export function KeyPad({
       ? calculatorRows(allowsDecimal, allowsNegative, allowsFraction)
       : phoneRows(allowsDecimal, allowsNegative, allowsFraction);
 
-  const keyHeight = kind === 'calculator' ? '54px' : '56px';
+  const hasExtraRow = rows.length >= 5;
+  const dense = hasExtraRow || vp.compactHeight;
+  const keyHeight = dense ? (kind === 'calculator' ? '44px' : '46px') : (kind === 'calculator' ? '52px' : '54px');
+  const keyMargin = dense ? '4px' : '5px';
+  const enterHeight = dense ? '48px' : '54px';
 
   const keyStyle = (flex = 1): CSSProperties => ({
     flexGrow: flex,
     flexShrink: 1,
     flexBasis: '0px',
     height: keyHeight,
-    margin: '5px',
+    margin: keyMargin,
     borderRadius: kind === 'calculator' ? '16px' : '28px',
     backgroundColor: theme.glassSurface,
     backgroundImage: theme.glassGradient,
@@ -151,7 +157,7 @@ export function KeyPad({
               return (
                 <view
                   key={`spacer-${cellIndex}`}
-                  style={{ flexGrow: spec.flex, flexShrink: 1, flexBasis: '0px', height: keyHeight, margin: '5px' }}
+                  style={{ flexGrow: spec.flex, flexShrink: 1, flexBasis: '0px', height: keyHeight, margin: keyMargin }}
                 />
               );
             }
@@ -199,8 +205,8 @@ export function KeyPad({
         }}
         className="aru-pressable"
         style={{
-          marginTop: '8px',
-          height: '54px',
+          marginTop: dense ? '6px' : '8px',
+          height: enterHeight,
           borderRadius: '27px',
           backgroundColor: theme.primary,
           backgroundImage: `linear-gradient(135deg, ${theme.primary}, ${theme.primaryDeep})`,

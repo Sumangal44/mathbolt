@@ -1,6 +1,7 @@
 import { Screen, Card, SectionHeader } from '../components/UI.js';
 import { Icon } from '../components/Icon.js';
 import { useApp, type CheatSheetKind } from '../app/providers/AppStore.js';
+import { chunkRows, useViewport } from '../utils/viewport.js';
 import { LESSONS, LESSON_GROUP_LABEL_KEYS, type Lesson, type LessonGroup } from '../app/data/lessons.js';
 import type { MessageKey } from '../services/localization/index.js';
 
@@ -27,6 +28,9 @@ const CHEAT_SHEETS: CheatSheetEntry[] = [
 /** Learn hub: cheat sheets plus the lesson library with completion state. */
 export function LearnScreen() {
   const { t, theme, profile, push } = useApp();
+  const vp = useViewport();
+  const sheetCols = vp.isTablet ? 3 : 2;
+  const sheetRows = chunkRows(CHEAT_SHEETS, sheetCols);
 
   const completedCount = LESSONS.filter((lesson) => profile.lessons[lesson.id]).length;
 
@@ -44,40 +48,53 @@ export function LearnScreen() {
       subtitle={`${t('learn.subtitle')} · ${completedCount}/${LESSONS.length}`}
     >
       <SectionHeader title={t('learn.cheatSheet')} />
-      <view style={{ display: 'flex', flexDirection: 'row', flexWrap: 'wrap', gap: '10px' }}>
-        {CHEAT_SHEETS.map((sheet) => (
-          <Card
-            key={sheet.kind}
-            onPress={() => push({ name: 'cheatsheet', kind: sheet.kind })}
-            style={{
-              width: '48%',
-              minWidth: '140px',
-              flexGrow: 1,
-              padding: '14px',
-              borderRadius: '18px',
-            }}
+      <view style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
+        {sheetRows.map((row, rowIndex) => (
+          <view
+            key={`sheet-row-${rowIndex}`}
+            style={{ width: '100%', display: 'flex', flexDirection: 'row', gap: '10px' }}
           >
-            <view
-              style={{
-                width: '38px',
-                height: '38px',
-                borderRadius: '19px',
-                backgroundColor: `${theme.primary}16`,
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'center',
-                marginBottom: '10px',
-              }}
-            >
-              <Icon name={sheet.icon} size={18} color={theme.primary} />
-            </view>
-            <text style={{ fontSize: '14px', fontWeight: '700', color: theme.text }}>
-              {t(sheet.labelKey)}
-            </text>
-            <text style={{ fontSize: '11.5px', color: theme.muted, marginTop: '3px' }}>
-              {t(sheet.rangeKey)}
-            </text>
-          </Card>
+            {row.map((sheet) => (
+              <Card
+                key={sheet.kind}
+                onPress={() => push({ name: 'cheatsheet', kind: sheet.kind })}
+                style={{
+                  flexGrow: 1,
+                  flexShrink: 1,
+                  flexBasis: '0px',
+                  padding: '14px',
+                  borderRadius: '18px',
+                }}
+              >
+                <view
+                  style={{
+                    width: '38px',
+                    height: '38px',
+                    borderRadius: '19px',
+                    backgroundColor: `${theme.primary}16`,
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                    marginBottom: '10px',
+                  }}
+                >
+                  <Icon name={sheet.icon} size={18} color={theme.primary} />
+                </view>
+                <text style={{ fontSize: '14px', fontWeight: '700', color: theme.text }}>
+                  {t(sheet.labelKey)}
+                </text>
+                <text style={{ fontSize: '11.5px', color: theme.muted, marginTop: '3px' }}>
+                  {t(sheet.rangeKey)}
+                </text>
+              </Card>
+            ))}
+            {Array.from({ length: sheetCols - row.length }).map((_, emptyIndex) => (
+              <view
+                key={`sheet-pad-${emptyIndex}`}
+                style={{ flexGrow: 1, flexShrink: 1, flexBasis: '0px' }}
+              />
+            ))}
+          </view>
         ))}
       </view>
 

@@ -5,6 +5,7 @@ import { KeyPad } from '../components/KeyPad.js';
 import { ProgressBar } from '../components/UI.js';
 import { ConfirmSheet } from '../components/Feedback.js';
 import { useApp, type WorkoutSession } from '../app/providers/AppStore.js';
+import { useViewport } from '../utils/viewport.js';
 import { createWorkout, dailyChallengeQuestions } from '../services/questionEngine/index.js';
 import { evaluateAnswer, shouldAutoSubmit } from '../features/evaluate.js';
 import { getMode } from '../features/modes.js';
@@ -58,6 +59,7 @@ export function WorkoutScreen() {
     showToast,
     setTab,
   } = useApp();
+  const vp = useViewport();
 
   /* ---- one-time queue setup (runs before the first useState) ---- */
   const queueRef = useRef<Question[] | null>(null);
@@ -657,12 +659,19 @@ export function WorkoutScreen() {
             <text
               style={{
                 width: '100%',
-                fontSize: question.prompt.length > 18 ? '30px' : '42px',
+                fontSize:
+                  question.prompt.length > 18
+                    ? vp.compactWidth
+                      ? '26px'
+                      : '30px'
+                    : vp.compactWidth || vp.compactHeight
+                      ? '36px'
+                      : '42px',
                 fontWeight: '800',
                 color: theme.text,
                 textAlign: 'center',
                 letterSpacing: '0.5px',
-                lineHeight: question.prompt.length > 18 ? '40px' : '52px',
+                lineHeight: question.prompt.length > 18 ? '38px' : '48px',
               }}
             >
               {question.prompt}
@@ -718,8 +727,8 @@ export function WorkoutScreen() {
                 </text>
                 <view
                   style={{
-                    minWidth: '170px',
-                    height: '66px',
+                    minWidth: vp.compactWidth ? '140px' : '170px',
+                    height: vp.compactHeight ? '56px' : '66px',
                     borderRadius: '22px',
                     backgroundColor: theme.inset,
                     borderWidth: '1px',

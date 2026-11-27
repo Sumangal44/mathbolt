@@ -2,6 +2,7 @@ import { useState } from '@lynx-js/react';
 import { Screen, Card, SectionHeader, Button, Chip } from '../components/UI.js';
 import { Icon } from '../components/Icon.js';
 import { useApp, type CheatSheetKind } from '../app/providers/AppStore.js';
+import { chunkRows, useViewport } from '../utils/viewport.js';
 import type { MessageKey } from '../services/localization/index.js';
 
 export type { CheatSheetKind };
@@ -167,6 +168,7 @@ function metaForKind(kind: CheatSheetKind): {
 /** Reference library: tables 1-50, squares 1-100, cubes 1-50, roots, conversions, powers, shortcuts. */
 export function CheatSheetScreen({ kind, table }: { kind: CheatSheetKind; table?: number }) {
   const { t, theme, push, pop, tapFeedback } = useApp();
+  const vp = useViewport();
   const [selectedTable, setSelectedTable] = useState<number | undefined>(table);
   const [powerBase, setPowerBase] = useState<PowerBase>(2);
 
@@ -226,6 +228,10 @@ export function CheatSheetScreen({ kind, table }: { kind: CheatSheetKind; table?
 
   const isWideCell = kind === 'mul_shortcuts';
   const twoCol = kind === 'frac_to_pct' || kind === 'pct_to_frac' || kind === 'decimals' || kind === 'powers';
+  const pickerCols = vp.isTablet ? 8 : 5;
+  const pickerRows = chunkRows(Array.from({ length: 50 }, (_, i) => i + 1), pickerCols);
+  const cellCols = isWideCell ? 1 : twoCol ? (vp.isTablet ? 3 : 2) : (vp.isTablet ? 4 : 3);
+  const cellRows = chunkRows(cells, cellCols);
 
   const practice = () => {
     'background only';
@@ -252,33 +258,48 @@ export function CheatSheetScreen({ kind, table }: { kind: CheatSheetKind; table?
       {needsPicker ? (
         <view style={{ display: 'flex', flexDirection: 'column' }}>
           <SectionHeader title={t('config.table')} />
-          <view style={{ display: 'flex', flexDirection: 'row', flexWrap: 'wrap', gap: '8px' }}>
-            {Array.from({ length: 50 }, (_, i) => i + 1).map((n) => (
+          <view style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
+            {pickerRows.map((row, rowIndex) => (
               <view
-                key={n}
-                bindtap={() => {
-                  tapFeedback();
-                  setSelectedTable(n);
-                }}
-                className="aru-pressable"
-                style={{
-                  width: '18%',
-                  minWidth: '52px',
-                  flexGrow: 1,
-                  height: '52px',
-                  borderRadius: '16px',
-                  backgroundColor: theme.glassSurface,
-                  backgroundImage: theme.glassGradient,
-                  borderWidth: '1px',
-                  borderStyle: 'solid',
-                  borderColor: theme.glassBorder,
-                  boxShadow: theme.shadowUp,
-                  display: 'flex',
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                }}
+                key={`pick-row-${rowIndex}`}
+                style={{ width: '100%', display: 'flex', flexDirection: 'row', gap: '8px' }}
               >
-                <text style={{ fontSize: '17px', fontWeight: '700', color: theme.text }}>{`${n}`}</text>
+                {row.map((n) => (
+                  <view
+                    key={n}
+                    bindtap={() => {
+                      tapFeedback();
+                      setSelectedTable(n);
+                    }}
+                    className="aru-pressable"
+                    style={{
+                      flexGrow: 1,
+                      flexShrink: 1,
+                      flexBasis: '0px',
+                      height: vp.compactWidth ? '46px' : '52px',
+                      borderRadius: '16px',
+                      backgroundColor: theme.glassSurface,
+                      backgroundImage: theme.glassGradient,
+                      borderWidth: '1px',
+                      borderStyle: 'solid',
+                      borderColor: theme.glassBorder,
+                      boxShadow: theme.shadowUp,
+                      display: 'flex',
+                      alignItems: 'center',
+                      justifyContent: 'center',
+                    }}
+                  >
+                    <text style={{ fontSize: vp.compactWidth ? '15px' : '17px', fontWeight: '700', color: theme.text }}>
+                      {`${n}`}
+                    </text>
+                  </view>
+                ))}
+                {Array.from({ length: pickerCols - row.length }).map((_, emptyIndex) => (
+                  <view
+                    key={`pick-pad-${emptyIndex}`}
+                    style={{ flexGrow: 1, flexShrink: 1, flexBasis: '0px' }}
+                  />
+                ))}
               </view>
             ))}
           </view>
@@ -314,50 +335,62 @@ export function CheatSheetScreen({ kind, table }: { kind: CheatSheetKind; table?
           <view
             style={{
               display: 'flex',
-              flexDirection: 'row',
-              flexWrap: 'wrap',
+              flexDirection: 'column',
               gap: '8px',
             }}
           >
-            {cells.map((cell) => (
+            {cellRows.map((row, rowIndex) => (
               <view
-                key={cell.id}
-                style={{
-                  width: isWideCell ? '100%' : twoCol ? '48.5%' : '31%',
-                  minWidth: isWideCell ? '100%' : twoCol ? '140px' : '90px',
-                  flexGrow: 1,
-                  paddingTop: '11px',
-                  paddingBottom: '11px',
-                  paddingLeft: '10px',
-                  paddingRight: '10px',
-                  borderRadius: '16px',
-                  backgroundColor: theme.glassSurface,
-                  backgroundImage: theme.glassGradient,
-                  borderWidth: '1px',
-                  borderStyle: 'solid',
-                  borderColor: theme.glassBorder,
-                  boxShadow: theme.shadowUp,
-                  display: 'flex',
-                  flexDirection: 'column',
-                  alignItems: isWideCell ? 'flex-start' : 'center',
-                }}
+                key={`cell-row-${rowIndex}`}
+                style={{ width: '100%', display: 'flex', flexDirection: 'row', gap: '8px' }}
               >
-                <text style={{ fontSize: '12px', color: theme.muted }}>{cell.top}</text>
-                <text
-                  style={{
-                    fontSize: isWideCell ? '16px' : '17px',
-                    fontWeight: '800',
-                    color: theme.primary,
-                    marginTop: '3px',
-                  }}
-                >
-                  {cell.value}
-                </text>
-                {cell.note ? (
-                  <text style={{ fontSize: '11.5px', color: theme.muted, marginTop: '2px' }}>
-                    {cell.note}
-                  </text>
-                ) : null}
+                {row.map((cell) => (
+                  <view
+                    key={cell.id}
+                    style={{
+                      flexGrow: 1,
+                      flexShrink: 1,
+                      flexBasis: '0px',
+                      paddingTop: '11px',
+                      paddingBottom: '11px',
+                      paddingLeft: '8px',
+                      paddingRight: '8px',
+                      borderRadius: '16px',
+                      backgroundColor: theme.glassSurface,
+                      backgroundImage: theme.glassGradient,
+                      borderWidth: '1px',
+                      borderStyle: 'solid',
+                      borderColor: theme.glassBorder,
+                      boxShadow: theme.shadowUp,
+                      display: 'flex',
+                      flexDirection: 'column',
+                      alignItems: isWideCell ? 'flex-start' : 'center',
+                    }}
+                  >
+                    <text style={{ fontSize: '12px', color: theme.muted }}>{cell.top}</text>
+                    <text
+                      style={{
+                        fontSize: isWideCell ? '16px' : vp.compactWidth ? '15px' : '17px',
+                        fontWeight: '800',
+                        color: theme.primary,
+                        marginTop: '3px',
+                      }}
+                    >
+                      {cell.value}
+                    </text>
+                    {cell.note ? (
+                      <text style={{ fontSize: '11.5px', color: theme.muted, marginTop: '2px' }}>
+                        {cell.note}
+                      </text>
+                    ) : null}
+                  </view>
+                ))}
+                {Array.from({ length: cellCols - row.length }).map((_, emptyIndex) => (
+                  <view
+                    key={`cell-pad-${emptyIndex}`}
+                    style={{ flexGrow: 1, flexShrink: 1, flexBasis: '0px' }}
+                  />
+                ))}
               </view>
             ))}
           </view>

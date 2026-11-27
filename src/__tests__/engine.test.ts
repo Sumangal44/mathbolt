@@ -22,6 +22,7 @@ import { DIFFICULTIES, type Difficulty, type ModeId } from '../features/types';
 import { MODES } from '../features/modes';
 import { lastDays, weekKey, monthKey, daysBetween } from '../utils/date';
 import { LESSONS } from '../app/data/lessons';
+import { chunkRows, getViewport } from '../utils/viewport';
 
 const ALL_MODES: ModeId[] = MODES.map((m) => m.id);
 
@@ -503,5 +504,13 @@ describe('expanded curriculum, challenges, and learning library', () => {
       expect(lesson!.steps.length).toBeGreaterThanOrEqual(4);
       expect((lesson!.practice ?? []).length).toBeGreaterThanOrEqual(3);
     }
+  });
+
+  test('viewport helpers compute responsive columns and safe insets cleanly', () => {
+    const vp = getViewport();
+    expect(vp.dpWidth).toBeGreaterThan(0);
+    expect(vp.chartWidth).toBeGreaterThanOrEqual(220);
+    expect(vp.topInset).toBeGreaterThanOrEqual(0);
+    expect(chunkRows([1, 2, 3, 4, 5, 6, 7], 3)).toEqual([[1, 2, 3], [4, 5, 6], [7]]);
   });
 });

@@ -2,6 +2,7 @@ import './App.css';
 
 import type { ReactNode } from '@lynx-js/react';
 import { AppProvider, useApp } from './app/providers/AppStore.js';
+import { useViewport } from './utils/viewport.js';
 import { TabBar } from './components/TabBar.js';
 import { ToastHost } from './components/Feedback.js';
 import { Icon } from './components/Icon.js';
@@ -157,12 +158,15 @@ function Router() {
 
 function Shell() {
   const { ready, theme } = useApp();
+  const vp = useViewport();
   return (
     <view
       style={{
-        width: '100vw',
-        height: '100vh',
+        width: '100%',
+        height: '100%',
         backgroundColor: theme.bg,
+        paddingTop: vp.topInset > 0 ? `${vp.topInset}px` : 0,
+        paddingBottom: vp.bottomInset > 0 ? `${vp.bottomInset}px` : 0,
         display: 'flex',
         flexDirection: 'column',
         position: 'relative',
