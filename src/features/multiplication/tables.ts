@@ -6,6 +6,55 @@ import { baseQuestion, type GenCtx } from '../arithmetic/generators.js';
 /** Every multiplication table the app teaches, from 1 to 50. */
 export const TABLES: readonly number[] = Array.from({ length: 50 }, (_, i) => i + 1);
 
+export interface TableRange {
+  id: string;
+  label: string;
+  start: number;
+  end: number;
+}
+
+/** Ten-table chart groups covering 1 to 50. */
+export const TABLE_RANGES: readonly TableRange[] = [
+  { id: '1-10', label: '1–10', start: 1, end: 10 },
+  { id: '11-20', label: '11–20', start: 11, end: 20 },
+  { id: '21-30', label: '21–30', start: 21, end: 30 },
+  { id: '31-40', label: '31–40', start: 31, end: 40 },
+  { id: '41-50', label: '41–50', start: 41, end: 50 },
+];
+
+export const TABLE_MULTIPLIER_LIMITS = [10, 12, 20, 50] as const;
+export type TableMultiplierLimit = (typeof TABLE_MULTIPLIER_LIMITS)[number];
+
+export interface TableEntry {
+  left: number;
+  right: number;
+  product: number;
+}
+
+/** Returns the index into TABLE_RANGES containing `table` (clamped to 1..50). */
+export function rangeIndexForTable(table: number): number {
+  const clamped = Math.min(50, Math.max(1, Math.floor(table)));
+  return Math.floor((clamped - 1) / 10);
+}
+
+/** Lists every table number in a TableRange in ascending order. */
+export function tablesInRange(range: TableRange): number[] {
+  const result: number[] = [];
+  for (let n = range.start; n <= range.end; n++) {
+    result.push(n);
+  }
+  return result;
+}
+
+/** Generates `table × 1` through `table × maxMultiplier` chart entries. */
+export function tableEntries(table: number, maxMultiplier: number): TableEntry[] {
+  const entries: TableEntry[] = [];
+  for (let right = 1; right <= maxMultiplier; right++) {
+    entries.push({ left: table, right, product: table * right });
+  }
+  return entries;
+}
+
 /** Largest multiplier practised at each difficulty. */
 function multiplierMax(difficulty: GenCtx['difficulty']): number {
   switch (difficulty) {

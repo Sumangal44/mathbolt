@@ -23,6 +23,13 @@ import { MODES } from '../features/modes';
 import { lastDays, weekKey, monthKey, daysBetween } from '../utils/date';
 import { LESSONS } from '../app/data/lessons';
 import { chunkRows, getViewport } from '../utils/viewport';
+import {
+  TABLE_MULTIPLIER_LIMITS,
+  TABLE_RANGES,
+  rangeIndexForTable,
+  tableEntries,
+  tablesInRange,
+} from '../features/multiplication/tables';
 
 const ALL_MODES: ModeId[] = MODES.map((m) => m.id);
 
@@ -512,5 +519,23 @@ describe('expanded curriculum, challenges, and learning library', () => {
     expect(vp.chartWidth).toBeGreaterThanOrEqual(220);
     expect(vp.topInset).toBeGreaterThanOrEqual(0);
     expect(chunkRows([1, 2, 3, 4, 5, 6, 7], 3)).toEqual([[1, 2, 3], [4, 5, 6], [7]]);
+  });
+
+  test('multiplication table chart helpers cover 1..50 ranges and multiplier limits', () => {
+    expect(TABLE_RANGES).toHaveLength(5);
+    expect(TABLE_MULTIPLIER_LIMITS).toEqual([10, 12, 20, 50]);
+    expect(rangeIndexForTable(1)).toBe(0);
+    expect(rangeIndexForTable(41)).toBe(4);
+    expect(rangeIndexForTable(50)).toBe(4);
+    expect(tablesInRange(TABLE_RANGES[4])).toEqual([41, 42, 43, 44, 45, 46, 47, 48, 49, 50]);
+
+    const entries = tableEntries(41, 12);
+    expect(entries).toHaveLength(12);
+    expect(entries[0]).toEqual({ left: 41, right: 1, product: 41 });
+    expect(entries[11]).toEqual({ left: 41, right: 12, product: 492 });
+
+    const fifty = tableEntries(50, 50);
+    expect(fifty).toHaveLength(50);
+    expect(fifty[49]).toEqual({ left: 50, right: 50, product: 2500 });
   });
 });

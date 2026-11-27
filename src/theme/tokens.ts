@@ -46,6 +46,10 @@ export interface Theme {
   ambientA: string;
   ambientB: string;
   ambientC: string;
+  /** Multiplication chart accents (left factor, multiplier, card border). */
+  tableFactor: string;
+  tableMultiplier: string;
+  tableCardBorder: string;
 }
 
 const base = {
@@ -82,6 +86,9 @@ export const lightTheme: Theme = {
   ambientA: 'rgba(103, 89, 232, 0.18)',
   ambientB: 'rgba(139, 128, 249, 0.15)',
   ambientC: 'rgba(40, 185, 130, 0.10)',
+  tableFactor: '#0099D6',
+  tableMultiplier: '#E08600',
+  tableCardBorder: 'rgba(14, 165, 233, 0.32)',
 };
 
 export const darkTheme: Theme = {
@@ -114,6 +121,9 @@ export const darkTheme: Theme = {
   ambientA: 'rgba(166, 155, 255, 0.18)',
   ambientB: 'rgba(103, 89, 232, 0.15)',
   ambientC: 'rgba(63, 209, 155, 0.10)',
+  tableFactor: '#38BDF8',
+  tableMultiplier: '#FBBF24',
+  tableCardBorder: 'rgba(56, 189, 248, 0.28)',
 };
 
 export const themes: Record<ThemeName, Theme> = {

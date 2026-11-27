@@ -1,7 +1,15 @@
 import { useState } from '@lynx-js/react';
-import { Screen, Card, SectionHeader, Button, Chip } from '../components/UI.js';
+import { Screen, Card, SectionHeader, Button, Chip, SegmentedControl } from '../components/UI.js';
 import { Icon } from '../components/Icon.js';
 import { useApp, type CheatSheetKind } from '../app/providers/AppStore.js';
+import {
+  TABLE_MULTIPLIER_LIMITS,
+  TABLE_RANGES,
+  rangeIndexForTable,
+  tableEntries,
+  tablesInRange,
+  type TableMultiplierLimit,
+} from '../features/multiplication/tables.js';
 import { chunkRows, useViewport } from '../utils/viewport.js';
 import type { MessageKey } from '../services/localization/index.js';
 
@@ -83,14 +91,6 @@ const MUL_SHORTCUTS: ReadonlyArray<Cell> = [
 
 type PowerBase = 2 | 3 | 5 | 10;
 
-function tableCells(table: number): Cell[] {
-  const cells: Cell[] = [];
-  for (let n = 1; n <= 50; n++) {
-    cells.push({ id: `t-${n}`, top: `${n} × ${table}`, value: `${n * table}` });
-  }
-  return cells;
-}
-
 function squareCells(): Cell[] {
   const cells: Cell[] = [];
   for (let n = 1; n <= 100; n++) {
@@ -165,22 +165,205 @@ function metaForKind(kind: CheatSheetKind): {
   }
 }
 
+/** Color-coded multiplication chart cards grouped in 10-table ranges (1–50). */
+function MultiplicationTablesView({
+  rangeIndex,
+  onRangeChange,
+  multiplierLimit,
+  onMultiplierLimitChange,
+  selectedTable,
+  onSelectTable,
+}: {
+  rangeIndex: number;
+  onRangeChange: (idx: number) => void;
+  multiplierLimit: TableMultiplierLimit;
+  onMultiplierLimitChange: (limit: TableMultiplierLimit) => void;
+  selectedTable: number | undefined;
+  onSelectTable: (table: number | undefined) => void;
+}) {
+  const { t, theme, tapFeedback } = useApp();
+  const vp = useViewport();
+
+  const activeRange = TABLE_RANGES[rangeIndex] ?? TABLE_RANGES[0];
+  const cardCols = vp.isTablet ? 3 : 2;
+  const tableRows = chunkRows(tablesInRange(activeRange), cardCols);
+  const rowFontSize = vp.compactWidth ? '12px' : vp.isTablet ? '13.5px' : '12.5px';
+  const leftWidth = vp.compactWidth ? '20px' : '22px';
+  const rightWidth = vp.compactWidth ? '17px' : '19px';
+
+  return (
+    <view style={{ display: 'flex', flexDirection: 'column' }}>
+      <view style={{ display: 'flex', flexDirection: 'row', flexWrap: 'wrap', marginTop: '8px' }}>
+        {TABLE_RANGES.map((range, idx) => (
+          <Chip
+            key={range.id}
+            label={range.label}
+            active={idx === rangeIndex}
+            onPress={() => onRangeChange(idx)}
+          />
+        ))}
+      </view>
+
+      <view style={{ marginTop: '4px' }}>
+        <SegmentedControl<`${TableMultiplierLimit}`>
+          value={`${multiplierLimit}`}
+          onChange={(next) => onMultiplierLimitChange(Number(next) as TableMultiplierLimit)}
+          options={TABLE_MULTIPLIER_LIMITS.map((limit) => ({
+            value: `${limit}` as `${TableMultiplierLimit}`,
+            label: `× ${limit}`,
+          }))}
+        />
+      </view>
+
+      <SectionHeader
+        title={
+          selectedTable !== undefined
+            ? t('learn.tableOf', { n: selectedTable })
+            : `${t('learn.sheet.tables')} · ${activeRange.label}`
+        }
+        actionLabel={selectedTable !== undefined ? activeRange.label : undefined}
+        onAction={selectedTable !== undefined ? () => onSelectTable(undefined) : undefined}
+      />
+
+      <view style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
+        {tableRows.map((row, rowIndex) => (
+          <view
+            key={`table-row-${rowIndex}`}
+            style={{ width: '100%', display: 'flex', flexDirection: 'row', gap: '10px' }}
+          >
+            {row.map((tableNum) => {
+              const isSelected = selectedTable === tableNum;
+              const entries = tableEntries(tableNum, multiplierLimit);
+              return (
+                <view
+                  key={tableNum}
+                  bindtap={() => {
+                    tapFeedback();
+                    onSelectTable(isSelected ? undefined : tableNum);
+                  }}
+                  className="aru-pressable"
+                  style={{
+                    flexGrow: 1,
+                    flexShrink: 1,
+                    flexBasis: '0px',
+                    paddingTop: '11px',
+                    paddingBottom: '11px',
+                    paddingLeft: vp.compactWidth ? '8px' : '11px',
+                    paddingRight: vp.compactWidth ? '8px' : '11px',
+                    borderRadius: '18px',
+                    backgroundColor: theme.glassSurface,
+                    backgroundImage: theme.glassGradient,
+                    borderWidth: isSelected ? '2px' : '1.5px',
+                    borderStyle: 'solid',
+                    borderColor: isSelected ? theme.tableFactor : theme.tableCardBorder,
+                    boxShadow: isSelected ? `0 10px 24px ${theme.tableFactor}30` : theme.shadowUp,
+                    display: 'flex',
+                    flexDirection: 'column',
+                  }}
+                >
+                  {entries.map((entry) => (
+                    <view
+                      key={entry.right}
+                      style={{
+                        display: 'flex',
+                        flexDirection: 'row',
+                        alignItems: 'center',
+                        paddingTop: '2px',
+                        paddingBottom: '2px',
+                      }}
+                    >
+                      <text
+                        style={{
+                          width: leftWidth,
+                          fontSize: rowFontSize,
+                          fontWeight: '800',
+                          color: theme.tableFactor,
+                          textAlign: 'right',
+                        }}
+                      >
+                        {`${entry.left}`}
+                      </text>
+                      <text
+                        style={{
+                          fontSize: rowFontSize,
+                          fontWeight: '600',
+                          color: theme.muted,
+                          marginLeft: '3px',
+                          marginRight: '3px',
+                        }}
+                      >
+                        {'×'}
+                      </text>
+                      <text
+                        style={{
+                          width: rightWidth,
+                          fontSize: rowFontSize,
+                          fontWeight: '800',
+                          color: theme.tableMultiplier,
+                        }}
+                      >
+                        {`${entry.right}`}
+                      </text>
+                      <text
+                        style={{
+                          fontSize: rowFontSize,
+                          fontWeight: '600',
+                          color: theme.muted,
+                          marginLeft: '2px',
+                          marginRight: '4px',
+                        }}
+                      >
+                        {'='}
+                      </text>
+                      <text
+                        style={{
+                          flexGrow: 1,
+                          flexShrink: 1,
+                          flexBasis: '0px',
+                          fontSize: rowFontSize,
+                          fontWeight: '800',
+                          color: theme.text,
+                          textAlign: 'right',
+                        }}
+                      >
+                        {`${entry.product}`}
+                      </text>
+                    </view>
+                  ))}
+                </view>
+              );
+            })}
+            {Array.from({ length: cardCols - row.length }).map((_, emptyIndex) => (
+              <view
+                key={`table-pad-${emptyIndex}`}
+                style={{ flexGrow: 1, flexShrink: 1, flexBasis: '0px' }}
+              />
+            ))}
+          </view>
+        ))}
+      </view>
+    </view>
+  );
+}
+
 /** Reference library: tables 1-50, squares 1-100, cubes 1-50, roots, conversions, powers, shortcuts. */
 export function CheatSheetScreen({ kind, table }: { kind: CheatSheetKind; table?: number }) {
   const { t, theme, push, pop, tapFeedback } = useApp();
   const vp = useViewport();
   const [selectedTable, setSelectedTable] = useState<number | undefined>(table);
+  const [tableRangeIndex, setTableRangeIndex] = useState<number>(() =>
+    table !== undefined ? rangeIndexForTable(table) : 0,
+  );
+  const [multiplierLimit, setMultiplierLimit] = useState<TableMultiplierLimit>(12);
   const [powerBase, setPowerBase] = useState<PowerBase>(2);
 
-  const needsPicker = kind === 'tables' && selectedTable === undefined;
+  const isTables = kind === 'tables';
+  const activeRange = TABLE_RANGES[tableRangeIndex] ?? TABLE_RANGES[0];
   const meta = metaForKind(kind);
 
   let cells: Cell[] = [];
-  if (!needsPicker) {
+  if (!isTables) {
     switch (kind) {
-      case 'tables':
-        cells = tableCells(selectedTable ?? 1);
-        break;
       case 'squares':
         cells = squareCells();
         break;
@@ -228,94 +411,59 @@ export function CheatSheetScreen({ kind, table }: { kind: CheatSheetKind; table?
 
   const isWideCell = kind === 'mul_shortcuts';
   const twoCol = kind === 'frac_to_pct' || kind === 'pct_to_frac' || kind === 'decimals' || kind === 'powers';
-  const pickerCols = vp.isTablet ? 8 : 5;
-  const pickerRows = chunkRows(Array.from({ length: 50 }, (_, i) => i + 1), pickerCols);
   const cellCols = isWideCell ? 1 : twoCol ? (vp.isTablet ? 3 : 2) : (vp.isTablet ? 4 : 3);
   const cellRows = chunkRows(cells, cellCols);
+
+  const handleRangeChange = (nextIdx: number) => {
+    setTableRangeIndex(nextIdx);
+    const nextRange = TABLE_RANGES[nextIdx];
+    if (
+      nextRange &&
+      selectedTable !== undefined &&
+      (selectedTable < nextRange.start || selectedTable > nextRange.end)
+    ) {
+      setSelectedTable(undefined);
+    }
+  };
 
   const practice = () => {
     'background only';
     tapFeedback();
-    if (kind === 'tables') {
+    if (isTables) {
       push({ name: 'config', mode: 'tables', table: selectedTable });
       return;
     }
     push({ name: 'config', mode: meta.mode });
   };
 
+  const practiceLabel =
+    isTables && selectedTable !== undefined
+      ? `${t('learn.practiceStart')} · ${t('learn.tableOf', { n: selectedTable })}`
+      : t('learn.practiceStart');
+
   return (
     <Screen
       title={t(meta.titleKey)}
       subtitle={
-        needsPicker
-          ? t('learn.tableRange')
-          : kind === 'tables'
-            ? t('learn.tableOf', { n: selectedTable ?? 1 })
-            : t(meta.subtitleKey)
+        isTables
+          ? selectedTable !== undefined
+            ? t('learn.tableOf', { n: selectedTable })
+            : `${t('learn.tableRange')} · ${activeRange.label}`
+          : t(meta.subtitleKey)
       }
       onBack={pop}
     >
-      {needsPicker ? (
-        <view style={{ display: 'flex', flexDirection: 'column' }}>
-          <SectionHeader title={t('config.table')} />
-          <view style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
-            {pickerRows.map((row, rowIndex) => (
-              <view
-                key={`pick-row-${rowIndex}`}
-                style={{ width: '100%', display: 'flex', flexDirection: 'row', gap: '8px' }}
-              >
-                {row.map((n) => (
-                  <view
-                    key={n}
-                    bindtap={() => {
-                      tapFeedback();
-                      setSelectedTable(n);
-                    }}
-                    className="aru-pressable"
-                    style={{
-                      flexGrow: 1,
-                      flexShrink: 1,
-                      flexBasis: '0px',
-                      height: vp.compactWidth ? '46px' : '52px',
-                      borderRadius: '16px',
-                      backgroundColor: theme.glassSurface,
-                      backgroundImage: theme.glassGradient,
-                      borderWidth: '1px',
-                      borderStyle: 'solid',
-                      borderColor: theme.glassBorder,
-                      boxShadow: theme.shadowUp,
-                      display: 'flex',
-                      alignItems: 'center',
-                      justifyContent: 'center',
-                    }}
-                  >
-                    <text style={{ fontSize: vp.compactWidth ? '15px' : '17px', fontWeight: '700', color: theme.text }}>
-                      {`${n}`}
-                    </text>
-                  </view>
-                ))}
-                {Array.from({ length: pickerCols - row.length }).map((_, emptyIndex) => (
-                  <view
-                    key={`pick-pad-${emptyIndex}`}
-                    style={{ flexGrow: 1, flexShrink: 1, flexBasis: '0px' }}
-                  />
-                ))}
-              </view>
-            ))}
-          </view>
-        </view>
+      {isTables ? (
+        <MultiplicationTablesView
+          rangeIndex={tableRangeIndex}
+          onRangeChange={handleRangeChange}
+          multiplierLimit={multiplierLimit}
+          onMultiplierLimitChange={setMultiplierLimit}
+          selectedTable={selectedTable}
+          onSelectTable={setSelectedTable}
+        />
       ) : (
         <view style={{ display: 'flex', flexDirection: 'column' }}>
-          {kind === 'tables' ? (
-            <view style={{ display: 'flex', flexDirection: 'row', alignItems: 'center', marginTop: '8px' }}>
-              <Chip
-                label={t('config.table')}
-                icon="grid"
-                onPress={() => setSelectedTable(undefined)}
-              />
-            </view>
-          ) : null}
-
           {kind === 'powers' ? (
             <view style={{ display: 'flex', flexDirection: 'row', flexWrap: 'wrap', marginTop: '8px' }}>
               {([2, 3, 5, 10] as const).map((b) => (
@@ -329,9 +477,7 @@ export function CheatSheetScreen({ kind, table }: { kind: CheatSheetKind; table?
             </view>
           ) : null}
 
-          <SectionHeader
-            title={kind === 'tables' ? t('learn.tableOf', { n: selectedTable ?? 1 }) : t(meta.titleKey)}
-          />
+          <SectionHeader title={t(meta.titleKey)} />
           <view
             style={{
               display: 'flex',
@@ -394,31 +540,31 @@ export function CheatSheetScreen({ kind, table }: { kind: CheatSheetKind; table?
               </view>
             ))}
           </view>
-
-          <view style={{ marginTop: '18px' }}>
-            <Card
-              style={{
-                flexDirection: 'row',
-                alignItems: 'center',
-                padding: '14px',
-                backgroundColor: `${theme.primary}12`,
-                borderWidth: '1px',
-                borderStyle: 'solid',
-                borderColor: `${theme.primary}2E`,
-              }}
-            >
-              <Icon name="sparkle" size={18} color={theme.primary} style={{ marginRight: '10px' }} />
-              <text style={{ flexGrow: 1, flexShrink: 1, flexBasis: '0px', fontSize: '13px', color: theme.primary, lineHeight: '19px' }}>
-                {t('learn.practice')}
-              </text>
-            </Card>
-          </view>
-
-          <view style={{ marginTop: '14px' }}>
-            <Button label={t('learn.practiceStart')} onPress={practice} icon="play" size="lg" />
-          </view>
         </view>
       )}
+
+      <view style={{ marginTop: '18px' }}>
+        <Card
+          style={{
+            flexDirection: 'row',
+            alignItems: 'center',
+            padding: '14px',
+            backgroundColor: `${theme.primary}12`,
+            borderWidth: '1px',
+            borderStyle: 'solid',
+            borderColor: `${theme.primary}2E`,
+          }}
+        >
+          <Icon name="sparkle" size={18} color={theme.primary} style={{ marginRight: '10px' }} />
+          <text style={{ flexGrow: 1, flexShrink: 1, flexBasis: '0px', fontSize: '13px', color: theme.primary, lineHeight: '19px' }}>
+            {t('learn.practice')}
+          </text>
+        </Card>
+      </view>
+
+      <view style={{ marginTop: '14px' }}>
+        <Button label={practiceLabel} onPress={practice} icon="play" size="lg" />
+      </view>
 
       <view style={{ height: '20px' }} />
     </Screen>
