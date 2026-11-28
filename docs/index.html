@@ -152,18 +152,18 @@
     .hero p { font-size: clamp(15.5px, 1.8vw, 18px); line-height: 1.65; color: var(--muted); margin: 0 0 26px; max-width: 560px; }
     .cta-row { display: flex; flex-wrap: wrap; gap: 12px; margin-bottom: 28px; }
     .cta-row .pill-btn { padding: 13px 24px; font-size: 15px; }
-    .store-row { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 28px; align-items: center; }
-    .store-badge {
+    .download-row { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 28px; align-items: center; }
+    .download-badge {
       display: inline-flex; align-items: center; gap: 10px;
       padding: 10px 20px; border-radius: 16px;
       text-decoration: none; font-weight: 700; transition: transform 0.15s ease;
     }
-    .store-badge:hover { transform: translateY(-2px); }
-    .store-badge svg { flex-shrink: 0; }
-    .store-badge .badge-text { display: flex; flex-direction: column; }
-    .store-badge .badge-sub { font-size: 10px; font-weight: 500; opacity: 0.8; letter-spacing: 0.5px; text-transform: uppercase; }
-    .store-badge .badge-name { font-size: 16px; font-weight: 800; letter-spacing: -0.3px; }
-    .store-badge.apk { background: linear-gradient(135deg, #2563eb, #1e40af); color: #fff; box-shadow: 0 6px 20px rgba(37,99,235,0.4); }
+    .download-badge:hover { transform: translateY(-2px); }
+    .download-badge svg { flex-shrink: 0; }
+    .download-badge .badge-text { display: flex; flex-direction: column; }
+    .download-badge .badge-sub { font-size: 10px; font-weight: 500; opacity: 0.8; letter-spacing: 0.5px; text-transform: uppercase; }
+    .download-badge .badge-name { font-size: 16px; font-weight: 800; letter-spacing: -0.3px; }
+    .download-badge.apk { background: linear-gradient(135deg, #2563eb, #1e40af); color: #fff; box-shadow: 0 6px 20px rgba(37,99,235,0.4); }
     .coming-soon-pill {
       display: inline-flex; align-items: center; gap: 6px;
       padding: 7px 14px; border-radius: 999px;
@@ -263,7 +263,7 @@
     @media (max-width: 960px) {
       .hero { grid-template-columns: 1fr; text-align: center; padding-top: 28px; }
       .hero p { margin-left: auto; margin-right: auto; }
-      .cta-row, .store-row { justify-content: center; }
+      .cta-row, .download-row { justify-content: center; }
       .features-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
       .shots-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
       .ranks-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
@@ -328,8 +328,8 @@
           <strong>26 interactive shortcut lessons</strong>, a <strong>15-tier competitive rank ladder</strong>,
           and <strong>16 custom achievement badges</strong> — zero ads, zero tracking, works offline.
         </p>
-        <div class="store-row">
-          <a class="store-badge apk" href="#download" aria-label="Download the MathBolt APK">
+        <div class="download-row">
+          <a class="download-badge apk" href="#download" aria-label="Download the MathBolt APK">
             <svg width="20" height="22" viewBox="0 0 24 24" fill="none"><path d="M12 3v11m0 0l-4-4m4 4l4-4M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
             <div class="badge-text">
               <span class="badge-sub">Free download</span>
@@ -365,7 +365,7 @@
           <h2>Get MathBolt on Your Device</h2>
           <p>MathBolt is completely free — no subscriptions, no in-app purchases, no ads. Download once, use forever, 100% offline.</p>
           <div class="download-buttons">
-            <a class="store-badge apk" href="https://github.com/Sumangal44/mathbolt/releases/latest/download/MathBolt.apk" target="_blank" rel="noopener" aria-label="Download MathBolt APK from GitHub Releases">
+            <a class="download-badge apk" href="https://github.com/Sumangal44/mathbolt/releases/latest/download/MathBolt.apk" target="_blank" rel="noopener" aria-label="Download MathBolt APK from GitHub Releases">
               <svg width="20" height="22" viewBox="0 0 24 24" fill="none"><path d="M12 3v11m0 0l-4-4m4 4l4-4M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
               <div class="badge-text">
                 <span class="badge-sub">Direct download</span>
@@ -530,15 +530,7 @@
       </div>
       <div class="footer-right">
         <div class="download-buttons" style="justify-content: flex-end;">
-          <a class="store-badge gplay" href="https://play.google.com/store/apps/details?id=com.aru.mathworkout" target="_blank" rel="noopener" aria-label="Google Play">
-            <svg width="18" height="20" viewBox="0 0 22 24" fill="none"><path d="M0.5 1.08C0.5 0.42 1.22 0.07 1.74 0.44L21.26 11.36C21.76 11.72 21.76 12.28 21.26 12.64L1.74 23.56C1.22 23.93 0.5 23.58 0.5 22.92V1.08Z" fill="white"/></svg>
-            <div class="badge-text"><span class="badge-sub">Get it on</span><span class="badge-name">Google Play</span></div>
-          </a>
-          <a class="store-badge appstore" href="https://apps.apple.com/app/mathbolt" target="_blank" rel="noopener" aria-label="App Store">
-            <svg width="16" height="20" viewBox="0 0 20 24" fill="none"><path d="M16.37 12.6c-.03-3.22 2.63-4.77 2.75-4.84-1.5-2.19-3.83-2.49-4.65-2.52-1.97-.2-3.86 1.17-4.86 1.17-1.01 0-2.56-1.14-4.21-1.11C3.17 5.34 1.1 6.6 0 8.6c-2.22 3.86-.57 9.57 1.59 12.7 1.07 1.53 2.33 3.24 3.99 3.18 1.61-.07 2.21-1.03 4.15-1.03s2.49 1.03 4.17.99c1.73-.03 2.82-1.55 3.86-3.09 1.23-1.76 1.73-3.48 1.75-3.57-.04-.02-3.37-1.29-3.4-5.18zM13.17 3.5C14.06 2.44 14.65 0.96 14.49 0c-1.37.07-3.07.95-4.03 2.05-.84.97-1.59 2.49-1.4 3.97 1.56.12 3.11-.82 4.11-2.52z" fill="white"/></svg>
-            <div class="badge-text"><span class="badge-sub">Download on the</span><span class="badge-name">App Store</span></div>
-          </a>
-          <a class="store-badge apk" href="https://github.com/Sumangal44/mathbolt/releases/latest/download/MathBolt.apk" target="_blank" rel="noopener" aria-label="Download MathBolt APK from GitHub Releases">
+          <a class="download-badge apk" href="https://github.com/Sumangal44/mathbolt/releases/latest/download/MathBolt.apk" target="_blank" rel="noopener" aria-label="Download MathBolt APK from GitHub Releases">
             <svg width="16" height="18" viewBox="0 0 24 24" fill="none"><path d="M12 3v11m0 0l-4-4m4 4l4-4M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
             <div class="badge-text"><span class="badge-sub">Direct download</span><span class="badge-name">Android APK</span></div>
           </a>
