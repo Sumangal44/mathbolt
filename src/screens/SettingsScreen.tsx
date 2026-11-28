@@ -303,14 +303,12 @@ export function SettingsScreen() {
                       paddingTop: '6px',
                       paddingBottom: '6px',
                       borderRadius: '14px',
-                      backgroundColor: active ? theme.primary : theme.inset,
-                      backgroundImage: active
-                        ? `linear-gradient(135deg, ${theme.primarySoft}, ${theme.primary})`
-                        : undefined,
+                      backgroundColor: active ? theme.glassCta : theme.inset,
+                      backgroundImage: active ? theme.glassCtaGradient : undefined,
                       borderWidth: '1px',
                       borderStyle: 'solid',
-                      borderColor: active ? 'rgba(255, 255, 255, 0.34)' : theme.insetBorder,
-                      boxShadow: active ? `0 6px 14px ${theme.primary}40` : theme.shadowDown,
+                      borderColor: active ? `${theme.primary}55` : theme.insetBorder,
+                      boxShadow: active ? theme.shadowUp : theme.shadowDown,
                       display: 'flex',
                       alignItems: 'center',
                       justifyContent: 'center',
@@ -319,8 +317,8 @@ export function SettingsScreen() {
                     <text
                       style={{
                         fontSize: vp.compactWidth ? '12.5px' : '13px',
-                        fontWeight: active ? '700' : '600',
-                        color: active ? '#FFFFFF' : theme.text,
+                        fontWeight: active ? '800' : '600',
+                        color: active ? theme.primary : theme.text,
                         textAlign: 'center',
                       }}
                     >

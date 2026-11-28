@@ -219,13 +219,14 @@ export function WorkoutScreen() {
     }
     if (feedbackTimer.current) clearTimeout(feedbackTimer.current);
     const stopOnMistake = session?.config.mode === 'no_mistake' && !correct;
+    const delayMs = correct ? 920 : 1250;
     feedbackTimer.current = setTimeout(() => {
       if (stopOnMistake) {
         finishRef.current(false, true);
       } else {
         advance();
       }
-    }, 1100);
+    }, delayMs);
   };
 
   const submit = () => {
@@ -595,8 +596,28 @@ export function WorkoutScreen() {
           </view>
         ) : isFeedback ? (
           <view
-            className="aru-grow"
-            style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', width: '100%' }}
+            key={`fb-${index}-${lastCorrect ? 'ok' : 'no'}`}
+            className={lastCorrect ? 'mb-ans-correct' : 'mb-ans-wrong'}
+            style={{
+              display: 'flex',
+              flexDirection: 'column',
+              alignItems: 'center',
+              width: '100%',
+              maxWidth: '340px',
+              paddingTop: '24px',
+              paddingBottom: '24px',
+              paddingLeft: '20px',
+              paddingRight: '20px',
+              borderRadius: '28px',
+              backgroundColor: theme.glassSurface,
+              backgroundImage: theme.glassGradient,
+              borderWidth: '1.5px',
+              borderStyle: 'solid',
+              borderColor: lastCorrect ? `${theme.success}66` : `${theme.error}66`,
+              boxShadow: lastCorrect
+                ? `0 16px 34px ${theme.success}34`
+                : `0 16px 34px ${theme.error}30`,
+            }}
             bindtap={() => {
               'background only';
               if (phaseRef.current === 'feedback' && feedbackTimer.current) {
@@ -607,22 +628,51 @@ export function WorkoutScreen() {
           >
             <view
               style={{
-                width: '74px',
-                height: '74px',
-                borderRadius: '37px',
-                backgroundColor: lastCorrect ? theme.successSoft : theme.errorSoft,
+                width: '78px',
+                height: '78px',
                 display: 'flex',
                 alignItems: 'center',
                 justifyContent: 'center',
-                marginBottom: '16px',
+                position: 'relative',
+                marginBottom: '14px',
               }}
             >
-              <Icon
-                name={lastCorrect ? 'check' : 'close'}
-                size={36}
-                color={lastCorrect ? theme.success : theme.error}
-                strokeWidth={2.6}
-              />
+              {lastCorrect ? (
+                <view
+                  className="mb-halo-ring"
+                  style={{
+                    position: 'absolute',
+                    width: '78px',
+                    height: '78px',
+                    borderRadius: '39px',
+                    borderWidth: '3px',
+                    borderStyle: 'solid',
+                    borderColor: theme.success,
+                  }}
+                />
+              ) : null}
+              <view
+                className="mb-badge-pop"
+                style={{
+                  width: '74px',
+                  height: '74px',
+                  borderRadius: '37px',
+                  backgroundColor: lastCorrect ? theme.successSoft : theme.errorSoft,
+                  borderWidth: '1.5px',
+                  borderStyle: 'solid',
+                  borderColor: lastCorrect ? `${theme.success}55` : `${theme.error}55`,
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                }}
+              >
+                <Icon
+                  name={lastCorrect ? 'check' : 'close'}
+                  size={36}
+                  color={lastCorrect ? theme.success : theme.error}
+                  strokeWidth={2.7}
+                />
+              </view>
             </view>
             <text
               style={{
@@ -633,22 +683,39 @@ export function WorkoutScreen() {
             >
               {lastCorrect ? t('workout.correct') : t('workout.incorrect')}
             </text>
-            {!lastCorrect ? (
+            <view
+              style={{
+                marginTop: '10px',
+                paddingLeft: '14px',
+                paddingRight: '14px',
+                paddingTop: '6px',
+                paddingBottom: '6px',
+                borderRadius: '999px',
+                backgroundColor: lastCorrect ? `${theme.success}1C` : `${theme.error}16`,
+              }}
+            >
               <text
-                style={{ fontSize: '20px', color: theme.text, marginTop: '10px', fontWeight: '700' }}
+                style={{
+                  fontSize: '18px',
+                  fontWeight: '800',
+                  color: lastCorrect ? theme.success : theme.text,
+                  textAlign: 'center',
+                }}
               >
-                {lastAccepted}
+                {question.prompt.includes('?') || question.prompt.includes('=')
+                  ? lastAccepted
+                  : `${question.prompt} = ${lastAccepted}`}
               </text>
-            ) : null}
+            </view>
             {question.explanation ? (
               <text
                 style={{
-                  fontSize: '13.5px',
+                  fontSize: '13px',
                   color: theme.muted,
                   marginTop: '12px',
                   textAlign: 'center',
-                  lineHeight: '20px',
-                  maxWidth: '300px',
+                  lineHeight: '19px',
+                  maxWidth: '290px',
                 }}
               >
                 {question.explanation}
@@ -657,7 +724,8 @@ export function WorkoutScreen() {
           </view>
         ) : (
           <view
-            className="aru-fade"
+            key={`q-${index}`}
+            className="mb-question-in"
             style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', width: '100%' }}
           >
             <text

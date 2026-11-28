@@ -183,28 +183,25 @@ export function HomeScreen() {
         </view>
       }
     >
-      {/* hero workout card */}
-      <view
+      {/* hero workout card (Neumorphism + Liquid Glass) */}
+      <Card
         style={{
-          display: 'flex',
-          flexDirection: 'column',
           borderRadius: '26px',
           padding: vp.compactWidth ? '18px' : '22px',
-          backgroundColor: theme.primary,
-          backgroundImage: `linear-gradient(140deg, ${theme.primarySoft} 0%, ${theme.primary} 48%, ${theme.primaryDeep} 100%)`,
-          borderWidth: '1px',
-          borderStyle: 'solid',
-          borderColor: 'rgba(255, 255, 255, 0.38)',
-          boxShadow: `0 18px 34px ${theme.primary}4D`,
+          backgroundColor: theme.glassCta,
+          backgroundImage: theme.glassCtaGradient,
+          borderWidth: '1.5px',
+          borderColor: theme.glassCtaBorder,
+          boxShadow: theme.shadowUp,
           marginBottom: '14px',
         }}
       >
         <view style={{ display: 'flex', flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
           <view style={{ flexGrow: 1, flexShrink: 1, flexBasis: '0px', display: 'flex', flexDirection: 'column', paddingRight: '12px' }}>
-            <text style={{ fontSize: '21px', fontWeight: '800', color: '#FFFFFF' }}>
+            <text style={{ fontSize: '21px', fontWeight: '800', color: theme.text, letterSpacing: '-0.3px' }}>
               {t('home.hero.title')}
             </text>
-            <text style={{ fontSize: '13.5px', color: 'rgba(255, 255, 255, 0.85)', marginTop: '4px' }}>
+            <text style={{ fontSize: '13.5px', color: theme.muted, marginTop: '4px' }}>
               {t('home.hero.subtitle')}
             </text>
           </view>
@@ -213,56 +210,46 @@ export function HomeScreen() {
               width: '48px',
               height: '48px',
               borderRadius: '24px',
-              backgroundColor: 'rgba(255, 255, 255, 0.20)',
+              backgroundColor: theme.glassSurface,
+              backgroundImage: theme.glassGradient,
+              borderWidth: '1px',
+              borderStyle: 'solid',
+              borderColor: theme.glassBorder,
+              boxShadow: theme.shadowUp,
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'center',
             }}
           >
-            <Icon name="bolt" size={24} color="#FFFFFF" />
+            <Icon name="bolt" size={23} color={theme.primary} />
           </view>
         </view>
 
         {/* daily workout progress */}
         <view style={{ marginTop: '14px', display: 'flex', flexDirection: 'column', gap: '6px' }}>
           <view style={{ display: 'flex', flexDirection: 'row', justifyContent: 'space-between' }}>
-            <text style={{ fontSize: '12px', fontWeight: '600', color: 'rgba(255, 255, 255, 0.88)' }}>
+            <text style={{ fontSize: '12px', fontWeight: '600', color: theme.muted }}>
               {`${todayQuestions}/${DAILY_GOAL_QUESTIONS} ${t('common.questions')}`}
             </text>
-            <text style={{ fontSize: '12px', fontWeight: '700', color: '#FFFFFF' }}>
+            <text style={{ fontSize: '12px', fontWeight: '800', color: theme.primary }}>
               {`${dailyGoalPercent}%`}
             </text>
           </view>
           <ProgressBar
             percent={dailyGoalPercent}
-            height={7}
-            track="rgba(255, 255, 255, 0.24)"
-            color="#FFFFFF"
+            height={8}
           />
         </view>
 
-        <view
-          bindtap={startDailyWorkout}
-          className="aru-pressable"
-          style={{
-            marginTop: '16px',
-            height: '48px',
-            borderRadius: '24px',
-            backgroundColor: '#FFFFFF',
-            display: 'flex',
-            flexDirection: 'row',
-            alignItems: 'center',
-            justifyContent: 'center',
-            gap: '8px',
-            boxShadow: '0 6px 16px rgba(0, 0, 0, 0.16)',
-          }}
-        >
-          <Icon name="play" size={16} color={theme.primaryDeep} />
-          <text style={{ fontSize: '15.5px', fontWeight: '800', color: theme.primaryDeep }}>
-            {t('home.hero.start')}
-          </text>
+        <view style={{ marginTop: '16px' }}>
+          <Button
+            label={t('home.hero.start')}
+            onPress={startDailyWorkout}
+            icon="play"
+            size="md"
+          />
         </view>
-      </view>
+      </Card>
 
       {/* competitive rank */}
       <Card
@@ -351,10 +338,21 @@ export function HomeScreen() {
               paddingTop: '7px',
               paddingBottom: '7px',
               borderRadius: '14px',
-              backgroundColor: challengeDoneToday ? theme.success : theme.primary,
+              backgroundColor: challengeDoneToday ? theme.successSoft : theme.glassCta,
+              backgroundImage: challengeDoneToday ? undefined : theme.glassCtaGradient,
+              borderWidth: '1px',
+              borderStyle: 'solid',
+              borderColor: challengeDoneToday ? `${theme.success}55` : theme.glassCtaBorder,
+              boxShadow: theme.shadowUp,
             }}
           >
-            <text style={{ fontSize: '12.5px', fontWeight: '800', color: '#FFFFFF' }}>
+            <text
+              style={{
+                fontSize: '12.5px',
+                fontWeight: '800',
+                color: challengeDoneToday ? theme.success : theme.primary,
+              }}
+            >
               {challengeDoneToday ? t('home.challenge.done') : t('home.challenge.start')}
             </text>
           </view>

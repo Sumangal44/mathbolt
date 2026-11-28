@@ -16,7 +16,6 @@ import {
   formatRankRange,
   rankFromXp,
   weeklyAndSeasonalXp,
-  weeklyLeaderboard,
 } from '../services/scoring/ranks.js';
 import {
   categoryAccuracy,
@@ -53,7 +52,6 @@ export function ProgressScreen() {
   const rankCols = vp.isTablet ? 3 : 2;
   const rankRows = chunkRows(RANKS, rankCols);
   const seasonStats = weeklyAndSeasonalXp(profile);
-  const leaderboard = weeklyLeaderboard(profile, t('rank.you'));
 
   const rankLadderSection = (
     <view style={{ display: 'flex', flexDirection: 'column' }}>
@@ -219,9 +217,9 @@ export function ProgressScreen() {
         ))}
       </view>
 
-      {/* weekly league + seasonal competition */}
-      <SectionHeader title={`${t('rank.weeklyLeague')} · ${t('rank.seasonal')}`} />
-      <Card style={{ gap: '12px' }}>
+      {/* seasonal standing */}
+      <SectionHeader title={t('rank.seasonal')} />
+      <Card style={{ gap: '10px' }}>
         <view style={{ display: 'flex', flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
           <text style={{ fontSize: '13.5px', fontWeight: '800', color: theme.text }}>
             {`${t('rank.seasonal')} (${seasonStats.seasonLabel})`}
@@ -234,55 +232,6 @@ export function ProgressScreen() {
           </text>
         </view>
         <ProgressBar percent={seasonStats.seasonPercent} height={8} />
-
-        <view style={{ height: '1px', backgroundColor: theme.hairline, marginTop: '2px', marginBottom: '2px' }} />
-
-        <view style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
-          {leaderboard.map((entry) => (
-            <view
-              key={entry.id}
-              style={{
-                display: 'flex',
-                flexDirection: 'row',
-                alignItems: 'center',
-                gap: '10px',
-                paddingLeft: '10px',
-                paddingRight: '12px',
-                paddingTop: '8px',
-                paddingBottom: '8px',
-                borderRadius: '15px',
-                backgroundColor: entry.isUser ? `${theme.primary}18` : theme.inset,
-                borderWidth: '1px',
-                borderStyle: 'solid',
-                borderColor: entry.isUser ? `${theme.primary}4A` : theme.insetBorder,
-              }}
-            >
-              <text
-                style={{
-                  width: '22px',
-                  fontSize: '13px',
-                  fontWeight: '800',
-                  color: entry.position <= 3 ? theme.warning : theme.muted,
-                  textAlign: 'center',
-                }}
-              >
-                {`#${entry.position}`}
-              </text>
-              <RankBadge id={entry.rankId} size={30} />
-              <view style={{ flexGrow: 1, flexShrink: 1, flexBasis: '0px', display: 'flex', flexDirection: 'column' }}>
-                <text style={{ fontSize: '13.5px', fontWeight: entry.isUser ? '800' : '700', color: theme.text }}>
-                  {entry.name}
-                </text>
-                <text style={{ fontSize: '11px', color: theme.muted }}>
-                  {t(`rank.${entry.rankId}` as MessageKey)}
-                </text>
-              </view>
-              <text style={{ fontSize: '13px', fontWeight: '800', color: entry.isUser ? theme.primary : theme.text }}>
-                {`${entry.weeklyXp.toLocaleString('en-US')} ${t('xp.label')}`}
-              </text>
-            </view>
-          ))}
-        </view>
       </Card>
     </view>
   );

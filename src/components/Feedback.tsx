@@ -171,14 +171,18 @@ export function ConfirmSheet({
                 flexBasis: '0px',
                 height: '48px',
                 borderRadius: '16px',
-                borderWidth: 0,
-                backgroundColor: destructive ? theme.error : theme.primary,
+                borderWidth: '1.5px',
+                borderStyle: 'solid',
+                borderColor: destructive ? `${theme.error}55` : theme.glassCtaBorder,
+                backgroundColor: destructive ? theme.errorSoft : theme.glassCta,
+                backgroundImage: destructive ? theme.glassGradient : theme.glassCtaGradient,
+                boxShadow: theme.shadowUp,
                 display: 'flex',
                 alignItems: 'center',
                 justifyContent: 'center',
               }}
             >
-              <text style={{ fontSize: '14.5px', fontWeight: '700', color: '#FFFFFF' }}>
+              <text style={{ fontSize: '14.5px', fontWeight: '800', color: destructive ? theme.error : theme.primary }}>
                 {confirmLabel}
               </text>
             </LynxButton>

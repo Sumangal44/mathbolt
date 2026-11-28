@@ -32,7 +32,7 @@ import {
 } from '../features/multiplication/tables';
 import { ACHIEVEMENTS } from '../services/scoring/achievements';
 import { BADGE_PALETTES } from '../components/AchievementBadge';
-import { RANKS, formatRankRange, rankFromXp, weeklyLeaderboard } from '../services/scoring/ranks';
+import { RANKS, formatRankRange, rankFromXp, weeklyAndSeasonalXp } from '../services/scoring/ranks';
 import { emptyProfile } from '../services/storage/schema';
 
 const ALL_MODES: ModeId[] = MODES.map((m) => m.id);
@@ -572,7 +572,9 @@ describe('expanded curriculum, challenges, and learning library', () => {
     expect(formatRankRange(RANKS[0])).toBe('0–499 XP');
     expect(formatRankRange(RANKS[14])).toBe('75,000+ XP');
 
-    const board = weeklyLeaderboard(emptyProfile(), 'You');
-    expect(board.some((entry) => entry.isUser)).toBe(true);
+    const seasonal = weeklyAndSeasonalXp(emptyProfile());
+    expect(seasonal.weeklyXp).toBe(0);
+    expect(seasonal.seasonalXp).toBe(0);
+    expect(seasonal.seasonTarget).toBe(2000);
   });
 });

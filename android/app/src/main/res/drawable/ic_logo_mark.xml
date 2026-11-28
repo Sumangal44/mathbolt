@@ -6,7 +6,7 @@
     android:viewportHeight="108">
     <!-- Brand tile -->
     <path
-        android:fillColor="#0A84FF"
+        android:fillColor="#5C6AE8"
         android:pathData="M26,2 h56 a24,24 0 0 1 24,24 v56 a24,24 0 0 1 -24,24 h-56 a24,24 0 0 1 -24,-24 v-56 a24,24 0 0 1 24,-24 z" />
     <!-- Liquid glass top highlight -->
     <path

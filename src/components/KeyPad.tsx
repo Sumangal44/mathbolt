@@ -208,19 +208,19 @@ export function KeyPad({
           marginTop: dense ? '6px' : '8px',
           height: enterHeight,
           borderRadius: '27px',
-          backgroundColor: theme.primary,
-          backgroundImage: `linear-gradient(135deg, ${theme.primarySoft}, ${theme.primary} 55%, ${theme.primaryDeep})`,
-          borderWidth: '1px',
+          backgroundColor: theme.glassCta,
+          backgroundImage: theme.glassCtaGradient,
+          borderWidth: '1.5px',
           borderStyle: 'solid',
-          borderColor: 'rgba(255, 255, 255, 0.34)',
-          boxShadow: `0 12px 24px ${theme.primary}45`,
+          borderColor: theme.glassCtaBorder,
+          boxShadow: theme.shadowUp,
           display: 'flex',
           alignItems: 'center',
           justifyContent: 'center',
           opacity: disabled ? 0.55 : 1,
         }}
       >
-        <text style={{ fontSize: '17px', fontWeight: '800', color: '#FFFFFF', letterSpacing: '1px' }}>
+        <text style={{ fontSize: '17px', fontWeight: '800', color: theme.primary, letterSpacing: '1px' }}>
           {submitLabel}
         </text>
       </LynxButton>

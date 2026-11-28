@@ -150,6 +150,105 @@ view {
   }
 }
 
+@keyframes mb-question-in {
+  0% {
+    transform: translateY(12px) scale(0.97);
+    opacity: 0;
+  }
+  100% {
+    transform: translateY(0px) scale(1);
+    opacity: 1;
+  }
+}
+
+@keyframes mb-ans-correct {
+  0% {
+    transform: translateY(10px) scale(0.86);
+    opacity: 0;
+  }
+  65% {
+    transform: translateY(-2px) scale(1.03);
+    opacity: 1;
+  }
+  100% {
+    transform: translateY(0px) scale(1);
+    opacity: 1;
+  }
+}
+
+@keyframes mb-badge-pop {
+  0% {
+    transform: scale(0.6);
+    opacity: 0;
+  }
+  60% {
+    transform: scale(1.12);
+    opacity: 1;
+  }
+  100% {
+    transform: scale(1);
+    opacity: 1;
+  }
+}
+
+@keyframes mb-halo-ring {
+  0% {
+    transform: scale(0.75);
+    opacity: 0.7;
+  }
+  100% {
+    transform: scale(1.55);
+    opacity: 0;
+  }
+}
+
+@keyframes mb-ans-wrong {
+  0% {
+    transform: translateX(0px) scale(0.95);
+    opacity: 0.2;
+  }
+  18% {
+    transform: translateX(-10px) scale(1);
+    opacity: 1;
+  }
+  36% {
+    transform: translateX(9px);
+  }
+  54% {
+    transform: translateX(-6px);
+  }
+  72% {
+    transform: translateX(4px);
+  }
+  100% {
+    transform: translateX(0px);
+    opacity: 1;
+  }
+}
+
+@keyframes mb-tab-icon-pop {
+  0% {
+    transform: translateY(2px) scale(0.82);
+  }
+  55% {
+    transform: translateY(-2px) scale(1.16);
+  }
+  100% {
+    transform: translateY(0px) scale(1);
+  }
+}
+
+@keyframes mb-tab-screen {
+  0% {
+    transform: translateY(8px);
+    opacity: 0.45;
+  }
+  100% {
+    transform: translateY(0px);
+    opacity: 1;
+  }
+}
+
 .aru-pressable {
   transition-property: transform, opacity;
   transition-duration: 130ms;
@@ -236,4 +335,46 @@ view {
   animation-duration: 11000ms;
   animation-iteration-count: infinite;
   animation-timing-function: ease-in-out;
+}
+
+.mb-question-in {
+  animation-name: mb-question-in;
+  animation-duration: 280ms;
+  animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.mb-ans-correct {
+  animation-name: mb-ans-correct;
+  animation-duration: 360ms;
+  animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.mb-badge-pop {
+  animation-name: mb-badge-pop;
+  animation-duration: 380ms;
+  animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.mb-halo-ring {
+  animation-name: mb-halo-ring;
+  animation-duration: 680ms;
+  animation-timing-function: cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.mb-ans-wrong {
+  animation-name: mb-ans-wrong;
+  animation-duration: 430ms;
+  animation-timing-function: cubic-bezier(0.36, 0.07, 0.19, 0.97);
+}
+
+.mb-tab-icon-pop {
+  animation-name: mb-tab-icon-pop;
+  animation-duration: 340ms;
+  animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.mb-tab-screen {
+  animation-name: mb-tab-screen;
+  animation-duration: 240ms;
+  animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
 }

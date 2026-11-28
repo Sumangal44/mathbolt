@@ -1,9 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <color name="brand_primary">#0A84FF</color>
-    <color name="brand_deep">#005CE6</color>
-    <color name="brand_soft">#5AC8FA</color>
-    <color name="surface">#E8EEF7</color>
-    <color name="ink">#141B2D</color>
-    <color name="splash_bg">#E8EEF7</color>
+    <color name="brand_primary">#5C6AE8</color>
+    <color name="brand_deep">#4451C7</color>
+    <color name="brand_soft">#8A94FF</color>
+    <color name="surface">#E6ECF5</color>
+    <color name="ink">#161C2E</color>
+    <color name="splash_bg">#E6ECF5</color>
 </resources>

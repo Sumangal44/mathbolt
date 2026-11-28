@@ -184,7 +184,13 @@ export function LessonScreen({ id }: { id: string }) {
                         setAnswers((prev) => ({ ...prev, [qi]: choice }));
                         setRevealed((prev) => ({ ...prev, [qi]: true }));
                       }}
-                      className="aru-pressable"
+                      className={
+                        isShown && chosen
+                          ? isCorrect
+                            ? 'aru-pressable mb-ans-correct'
+                            : 'aru-pressable mb-ans-wrong'
+                          : 'aru-pressable'
+                      }
                       style={{
                         paddingLeft: '14px',
                         paddingRight: '14px',

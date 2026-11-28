@@ -40,6 +40,12 @@ export interface Theme {
   glassSurface: string;
   /** Multi-stop diagonal liquid-glass sheen gradient. */
   glassGradient: string;
+  /** Frosted tinted liquid-glass CTA fill (buttons & hero cards). */
+  glassCta: string;
+  /** Specular gradient for primary liquid-glass buttons & hero cards. */
+  glassCtaGradient: string;
+  /** Bright specular rim for primary liquid-glass buttons & hero cards. */
+  glassCtaBorder: string;
   /** Crisp 1px specular border for glass-neumorphic cards & pills. */
   glassBorder: string;
   /** Subtle recessed rim for inset wells. */

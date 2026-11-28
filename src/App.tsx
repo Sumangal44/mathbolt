@@ -114,6 +114,7 @@ function Router() {
 
   // Stack screens are full-screen flows; the tab bar returns on pop.
   const showTabs = stack.length === 0;
+  const routeKey = top ? `stack-${stack.length}-${top.name}` : `tab-${tab}`;
 
   return (
     <view
@@ -128,6 +129,8 @@ function Router() {
       }}
     >
       <view
+        key={routeKey}
+        className="mb-tab-screen"
         style={{
           flexGrow: 1,
           flexShrink: 1,

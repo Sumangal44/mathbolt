@@ -478,14 +478,12 @@ export function Button({
 
   const palette = {
     primary: {
-      backgroundColor: disabled ? theme.inset : theme.primary,
-      backgroundImage: disabled
-        ? undefined
-        : `linear-gradient(135deg, ${theme.primarySoft}, ${theme.primary} 55%, ${theme.primaryDeep})`,
-      borderColor: disabled ? theme.insetBorder : 'rgba(255, 255, 255, 0.34)',
-      borderWidth: '1px',
-      color: disabled ? theme.muted : '#FFFFFF',
-      boxShadow: disabled ? 'none' : `0 12px 24px ${theme.primary}44`,
+      backgroundColor: disabled ? theme.inset : theme.glassCta,
+      backgroundImage: disabled ? undefined : theme.glassCtaGradient,
+      borderColor: disabled ? theme.insetBorder : theme.glassCtaBorder,
+      borderWidth: '1.5px',
+      color: disabled ? theme.muted : theme.primary,
+      boxShadow: disabled ? 'none' : theme.shadowUp,
     },
     secondary: {
       backgroundColor: theme.glassSurface,
@@ -504,12 +502,12 @@ export function Button({
       boxShadow: 'none',
     },
     danger: {
-      backgroundColor: theme.error,
-      backgroundImage: undefined,
-      borderColor: 'rgba(255, 255, 255, 0.28)',
-      borderWidth: '1px',
-      color: '#FFFFFF',
-      boxShadow: `0 10px 22px ${theme.error}40`,
+      backgroundColor: theme.errorSoft,
+      backgroundImage: theme.glassGradient,
+      borderColor: `${theme.error}55`,
+      borderWidth: '1.5px',
+      color: theme.error,
+      boxShadow: theme.shadowUp,
     },
   }[variant];
 
@@ -718,14 +716,12 @@ export function Chip({
         display: 'flex',
         flexDirection: 'row',
         alignItems: 'center',
-        backgroundColor: active ? theme.primary : theme.glassSurface,
-        backgroundImage: active
-          ? `linear-gradient(135deg, ${theme.primarySoft}, ${theme.primary} 55%, ${theme.primaryDeep})`
-          : theme.glassGradient,
+        backgroundColor: active ? theme.glassCta : theme.inset,
+        backgroundImage: active ? theme.glassCtaGradient : undefined,
         borderWidth: '1px',
         borderStyle: 'solid',
-        borderColor: active ? 'rgba(255, 255, 255, 0.34)' : theme.glassBorder,
-        boxShadow: active ? `0 8px 18px ${theme.primary}44` : theme.shadowUp,
+        borderColor: active ? `${theme.primary}55` : theme.insetBorder,
+        boxShadow: active ? theme.shadowUp : theme.shadowDown,
         marginRight: '8px',
         marginBottom: '8px',
       }}
@@ -734,7 +730,7 @@ export function Chip({
         <Icon
           name={icon}
           size={15}
-          color={active ? '#FFFFFF' : theme.muted}
+          color={active ? theme.primary : theme.muted}
           style={{ marginRight: '6px' }}
         />
       ) : null}
@@ -742,7 +738,7 @@ export function Chip({
         style={{
           fontSize: '13.5px',
           fontWeight: active ? '700' : '600',
-          color: active ? '#FFFFFF' : theme.text,
+          color: active ? theme.primary : theme.text,
         }}
       >
         {label}
