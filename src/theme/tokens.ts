@@ -1,4 +1,4 @@
-/** Design tokens for the Premium Soft Neumorphism + Glassmorphism language. */
+/** Design tokens for the iOS SwiftUI Liquid Glass + Soft Neumorphism theme. */
 
 export type ThemeName = 'light' | 'dark';
 
@@ -15,6 +15,8 @@ export interface Theme {
   primary: string;
   primarySoft: string;
   primaryDeep: string;
+  /** Secondary electric bolt accent. */
+  accent: string;
   text: string;
   textInverse: string;
   muted: string;
@@ -24,25 +26,25 @@ export interface Theme {
   errorSoft: string;
   warning: string;
   border: string;
-  /** Soft raised shadow (neumorphic). */
+  /** Soft raised shadow (dual-sided neumorphic). */
   shadowUp: string;
-  /** Soft pressed shadow. */
+  /** Soft pressed / recessed shadow. */
   shadowDown: string;
   /** Hairline used for dividers and chart grid. */
   hairline: string;
-  /** Frosted-glass panel overlay. */
+  /** Frosted-glass panel overlay (tab bar, toasts). */
   glass: string;
-  /** Translucent white used for glass highlights. */
+  /** Translucent specular white used for liquid-glass highlights. */
   glassHighlight: string;
-  /** Frosted glass card fill. */
+  /** Frosted liquid-glass card fill. */
   glassSurface: string;
-  /** Diagonal glass sheen gradient. */
+  /** Multi-stop diagonal liquid-glass sheen gradient. */
   glassGradient: string;
   /** Crisp 1px specular border for glass-neumorphic cards & pills. */
   glassBorder: string;
   /** Subtle recessed rim for inset wells. */
   insetBorder: string;
-  /** Decorative ambient blob colours. */
+  /** Decorative ambient liquid orbs. */
   ambientA: string;
   ambientB: string;
   ambientC: string;
@@ -53,77 +55,82 @@ export interface Theme {
 }
 
 const base = {
-  primaryDeep: '#4C3FCB',
-  successSoft: '#E4F7EF',
-  errorSoft: '#FDEAEE',
-  warning: '#E9A23B',
+  primaryDeep: '#005CE6',
+  accent: '#FF9F0A',
+  successSoft: 'rgba(36, 180, 126, 0.14)',
+  errorSoft: 'rgba(255, 69, 103, 0.14)',
+  warning: '#F59E0B',
 };
 
 export const lightTheme: Theme = {
   ...base,
   name: 'light',
-  bg: '#F3F5FA',
-  surface: '#FFFFFF',
-  elevated: '#FFFFFF',
-  inset: '#EAECF5',
-  primary: '#6759E8',
-  primarySoft: '#8B80F9',
-  text: '#20243A',
+  bg: '#E8EEF7',
+  surface: '#EEF3FA',
+  elevated: 'rgba(248, 251, 255, 0.92)',
+  inset: '#DDE5F1',
+  primary: '#0A84FF',
+  primarySoft: '#5AC8FA',
+  text: '#141B2D',
   textInverse: '#FFFFFF',
-  muted: '#8990A5',
-  success: '#28B982',
-  error: '#F06478',
-  border: '#E4E7F2',
-  shadowUp: '0 10px 24px rgba(43, 48, 92, 0.08), -4px -4px 12px rgba(255, 255, 255, 0.92)',
-  shadowDown: 'inset 3px 3px 8px rgba(43, 48, 92, 0.10), inset -3px -3px 8px rgba(255, 255, 255, 0.78)',
-  hairline: 'rgba(32, 36, 58, 0.08)',
-  glass: 'rgba(255, 255, 255, 0.80)',
-  glassHighlight: 'rgba(255, 255, 255, 0.92)',
-  glassSurface: 'rgba(255, 255, 255, 0.82)',
-  glassGradient: 'linear-gradient(155deg, rgba(255, 255, 255, 0.94), rgba(244, 247, 255, 0.76))',
-  glassBorder: 'rgba(255, 255, 255, 0.88)',
-  insetBorder: 'rgba(43, 48, 92, 0.08)',
-  ambientA: 'rgba(103, 89, 232, 0.18)',
-  ambientB: 'rgba(139, 128, 249, 0.15)',
-  ambientC: 'rgba(40, 185, 130, 0.10)',
-  tableFactor: '#0099D6',
-  tableMultiplier: '#E08600',
-  tableCardBorder: 'rgba(14, 165, 233, 0.32)',
+  muted: '#64748B',
+  success: '#24B47E',
+  error: '#FF4567',
+  border: 'rgba(148, 163, 184, 0.24)',
+  shadowUp: '8px 8px 18px rgba(163, 177, 198, 0.44), -6px -6px 14px rgba(255, 255, 255, 0.95)',
+  shadowDown: 'inset 4px 4px 9px rgba(163, 177, 198, 0.45), inset -4px -4px 9px rgba(255, 255, 255, 0.88)',
+  hairline: 'rgba(20, 27, 45, 0.08)',
+  glass: 'rgba(244, 248, 255, 0.72)',
+  glassHighlight: 'rgba(255, 255, 255, 0.96)',
+  glassSurface: 'rgba(245, 249, 255, 0.68)',
+  glassGradient:
+    'linear-gradient(145deg, rgba(255, 255, 255, 0.88) 0%, rgba(232, 240, 252, 0.56) 55%, rgba(255, 255, 255, 0.74) 100%)',
+  glassBorder: 'rgba(255, 255, 255, 0.90)',
+  insetBorder: 'rgba(148, 163, 184, 0.28)',
+  ambientA: 'rgba(10, 132, 255, 0.22)',
+  ambientB: 'rgba(90, 200, 250, 0.24)',
+  ambientC: 'rgba(255, 159, 10, 0.13)',
+  tableFactor: '#0284C7',
+  tableMultiplier: '#D97706',
+  tableCardBorder: 'rgba(10, 132, 255, 0.28)',
 };
 
 export const darkTheme: Theme = {
   ...base,
   name: 'dark',
-  bg: '#10121C',
-  surface: '#1C2030',
-  elevated: '#252B3D',
-  inset: '#151826',
-  primary: '#A69BFF',
-  primarySoft: '#8B80F9',
-  primaryDeep: '#7A6DF0',
-  text: '#F5F5FC',
-  textInverse: '#14161F',
-  muted: '#969DB3',
-  success: '#3FD19B',
-  successSoft: 'rgba(63, 209, 155, 0.14)',
-  error: '#FF7E92',
-  errorSoft: 'rgba(255, 126, 146, 0.14)',
-  border: 'rgba(255, 255, 255, 0.10)',
-  shadowUp: '0 12px 28px rgba(0, 0, 0, 0.46), -3px -3px 10px rgba(166, 155, 255, 0.06)',
-  shadowDown: 'inset 3px 3px 10px rgba(0, 0, 0, 0.50), inset -2px -2px 8px rgba(255, 255, 255, 0.04)',
-  hairline: 'rgba(255, 255, 255, 0.08)',
-  glass: 'rgba(28, 33, 52, 0.84)',
-  glassHighlight: 'rgba(255, 255, 255, 0.14)',
-  glassSurface: 'rgba(28, 32, 48, 0.80)',
-  glassGradient: 'linear-gradient(155deg, rgba(42, 48, 72, 0.86), rgba(23, 27, 42, 0.78))',
-  glassBorder: 'rgba(255, 255, 255, 0.13)',
-  insetBorder: 'rgba(255, 255, 255, 0.06)',
-  ambientA: 'rgba(166, 155, 255, 0.18)',
-  ambientB: 'rgba(103, 89, 232, 0.15)',
-  ambientC: 'rgba(63, 209, 155, 0.10)',
+  bg: '#131824',
+  surface: '#1A2130',
+  elevated: 'rgba(30, 38, 56, 0.90)',
+  inset: '#0E121C',
+  primary: '#3B9EFF',
+  primarySoft: '#64D2FF',
+  primaryDeep: '#0A7AFF',
+  accent: '#FFB340',
+  text: '#F1F5FF',
+  textInverse: '#0E121C',
+  muted: '#94A3B8',
+  success: '#32D796',
+  successSoft: 'rgba(50, 215, 150, 0.16)',
+  error: '#FF647C',
+  errorSoft: 'rgba(255, 100, 124, 0.16)',
+  warning: '#FBBF24',
+  border: 'rgba(255, 255, 255, 0.12)',
+  shadowUp: '8px 10px 22px rgba(4, 7, 14, 0.65), -5px -5px 14px rgba(255, 255, 255, 0.055)',
+  shadowDown: 'inset 4px 4px 10px rgba(4, 7, 14, 0.68), inset -3px -3px 8px rgba(255, 255, 255, 0.045)',
+  hairline: 'rgba(255, 255, 255, 0.09)',
+  glass: 'rgba(26, 33, 49, 0.74)',
+  glassHighlight: 'rgba(255, 255, 255, 0.18)',
+  glassSurface: 'rgba(28, 36, 54, 0.66)',
+  glassGradient:
+    'linear-gradient(145deg, rgba(255, 255, 255, 0.12) 0%, rgba(28, 36, 54, 0.58) 50%, rgba(100, 210, 255, 0.08) 100%)',
+  glassBorder: 'rgba(255, 255, 255, 0.16)',
+  insetBorder: 'rgba(255, 255, 255, 0.07)',
+  ambientA: 'rgba(59, 158, 255, 0.24)',
+  ambientB: 'rgba(100, 210, 255, 0.18)',
+  ambientC: 'rgba(255, 179, 64, 0.12)',
   tableFactor: '#38BDF8',
   tableMultiplier: '#FBBF24',
-  tableCardBorder: 'rgba(56, 189, 248, 0.28)',
+  tableCardBorder: 'rgba(100, 210, 255, 0.26)',
 };
 
 export const themes: Record<ThemeName, Theme> = {
@@ -131,7 +138,7 @@ export const themes: Record<ThemeName, Theme> = {
   dark: darkTheme,
 };
 
-/** Spacing scale - keeps every screen on the same rhythm. */
+/** Spacing scale - keeps every screen on the same SwiftUI rhythm. */
 export const space = {
   xs: 4,
   sm: 8,
@@ -143,10 +150,10 @@ export const space = {
 } as const;
 
 export const radius = {
-  sm: 10,
-  md: 16,
-  lg: 22,
-  xl: 28,
+  sm: 12,
+  md: 18,
+  lg: 24,
+  xl: 30,
   pill: 999,
 } as const;
 
@@ -163,6 +170,6 @@ export const font = {
 /** One shared transition definition for micro-interactions. */
 export const motion = {
   fast: '120ms ease-out',
-  base: '200ms cubic-bezier(0.22, 1, 0.36, 1)',
-  slow: '320ms cubic-bezier(0.22, 1, 0.36, 1)',
+  base: '220ms cubic-bezier(0.22, 1, 0.36, 1)',
+  slow: '340ms cubic-bezier(0.22, 1, 0.36, 1)',
 } as const;

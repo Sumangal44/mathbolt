@@ -16,6 +16,7 @@ import {
   tableMastery,
 } from '../services/analytics/selectors.js';
 import { lastDays } from '../utils/date.js';
+import { chunkRows, useViewport } from '../utils/viewport.js';
 import { getMode, isModeId } from '../features/modes.js';
 import type { ModeId } from '../features/types.js';
 import type { MessageKey } from '../services/localization/index.js';
@@ -31,6 +32,7 @@ function formatMs(ms: number): string {
 /** Analytics dashboard: weekly line trend, accuracy, activity, mastery. */
 export function ProgressScreen() {
   const { t, theme, profile, setTab } = useApp();
+  const vp = useViewport();
   const [range, setRange] = useState<Range>('week');
 
   if (profile.totalSessions === 0) {
@@ -101,6 +103,30 @@ export function ProgressScreen() {
       ? Math.round((profile.totalQuestions * 600000) / profile.totalMs) / 10
       : 0;
 
+  const statItems = [
+    { key: 'sessions', label: t('progress.sessions'), value: `${profile.totalSessions}`, icon: 'calendar', accent: theme.primary },
+    { key: 'solved', label: t('progress.solved'), value: `${profile.totalQuestions}`, icon: 'check', accent: theme.success },
+    { key: 'correct', label: t('progress.correct'), value: `${profile.totalCorrect}`, icon: 'target', accent: theme.primary },
+    {
+      key: 'incorrect',
+      label: t('progress.incorrect'),
+      value: `${profile.totalQuestions - profile.totalCorrect}`,
+      icon: 'close',
+      accent: theme.error,
+    },
+    {
+      key: 'avgTime',
+      label: t('progress.avgTime'),
+      value: formatMs(profile.totalQuestions > 0 ? profile.totalMs / profile.totalQuestions : 0),
+      icon: 'clock',
+      accent: theme.primarySoft,
+    },
+    { key: 'fastest', label: t('progress.fastest'), value: formatMs(profile.fastestMs), icon: 'zap', accent: theme.warning },
+    { key: 'qpm', label: t('progress.qpm'), value: `${overallQpm}`, icon: 'bolt', accent: theme.primary },
+    { key: 'accuracy', label: t('home.stats.accuracy'), value: `${overallAccuracy}%`, icon: 'target', accent: theme.success },
+  ];
+  const statRows = chunkRows(statItems, vp.isTablet ? 4 : 2);
+
   return (
     <Screen title={t('progress.title')} subtitle={t('progress.subtitle')}>
       {/* range switch */}
@@ -114,56 +140,23 @@ export function ProgressScreen() {
       />
 
       {/* headline stats */}
-      <view style={{ display: 'flex', flexDirection: 'row', marginTop: '14px' }}>
-        <StatTile label={t('progress.sessions')} value={`${profile.totalSessions}`} icon="calendar" />
-        <StatTile
-          label={t('progress.solved')}
-          value={`${profile.totalQuestions}`}
-          icon="check"
-          accent={theme.success}
-        />
-      </view>
-      <view style={{ display: 'flex', flexDirection: 'row' }}>
-        <StatTile
-          label={t('progress.correct')}
-          value={`${profile.totalCorrect}`}
-          icon="target"
-          accent={theme.primary}
-        />
-        <StatTile
-          label={t('progress.incorrect')}
-          value={`${profile.totalQuestions - profile.totalCorrect}`}
-          icon="close"
-          accent={theme.error}
-        />
-      </view>
-      <view style={{ display: 'flex', flexDirection: 'row' }}>
-        <StatTile
-          label={t('progress.avgTime')}
-          value={formatMs(profile.totalQuestions > 0 ? profile.totalMs / profile.totalQuestions : 0)}
-          icon="clock"
-          accent={theme.primarySoft}
-        />
-        <StatTile
-          label={t('progress.fastest')}
-          value={formatMs(profile.fastestMs)}
-          icon="zap"
-          accent={theme.warning}
-        />
-      </view>
-      <view style={{ display: 'flex', flexDirection: 'row' }}>
-        <StatTile
-          label={t('progress.qpm')}
-          value={`${overallQpm}`}
-          icon="bolt"
-          accent={theme.primary}
-        />
-        <StatTile
-          label={t('home.stats.accuracy')}
-          value={`${overallAccuracy}%`}
-          icon="target"
-          accent={theme.success}
-        />
+      <view style={{ display: 'flex', flexDirection: 'column', gap: '10px', marginTop: '14px' }}>
+        {statRows.map((row, rowIndex) => (
+          <view
+            key={`prog-stat-row-${rowIndex}`}
+            style={{ width: '100%', display: 'flex', flexDirection: 'row', gap: '10px' }}
+          >
+            {row.map((item) => (
+              <StatTile
+                key={item.key}
+                label={item.label}
+                value={item.value}
+                icon={item.icon}
+                accent={item.accent}
+              />
+            ))}
+          </view>
+        ))}
       </view>
 
       {/* weekly performance line chart */}

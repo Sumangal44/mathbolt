@@ -516,7 +516,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
   const exportData = useCallback(() => {
     'background only';
     const payload = JSON.stringify(
-      { app: 'ARU Math Workout', exportedAt: Date.now(), settings, profile },
+      { app: 'MathBolt', exportedAt: Date.now(), settings, profile },
       null,
       2,
     );

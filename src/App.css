@@ -1,4 +1,4 @@
-/* ARU Math Workout — structural styles + animations.
+/* MathBolt — structural styles + Liquid Glass & mascot animations.
    Theme colors are applied inline from the JS token system. */
 
 page {
@@ -53,16 +53,107 @@ view {
   }
 }
 
-@keyframes aru-ring-fill {
-  from {
-    stroke-dashoffset: 220;
+@keyframes mb-bolt-wiggle {
+  0%,
+  100% {
+    transform: translateY(0px) rotate(-3deg) scale(1);
+  }
+  20% {
+    transform: translateY(-3px) rotate(4deg) scale(1.06, 0.96);
+  }
+  40% {
+    transform: translateY(1px) rotate(-2deg) scale(0.97, 1.04);
+  }
+  60% {
+    transform: translateY(-2px) rotate(3deg) scale(1.03);
+  }
+  80% {
+    transform: translateY(0px) rotate(-1deg) scale(1);
+  }
+}
+
+@keyframes mb-zap-pop {
+  0% {
+    transform: scale(1) rotate(0deg);
+  }
+  25% {
+    transform: scale(1.22) rotate(-12deg);
+  }
+  55% {
+    transform: scale(0.92) rotate(10deg);
+  }
+  80% {
+    transform: scale(1.08) rotate(-4deg);
+  }
+  100% {
+    transform: scale(1) rotate(0deg);
+  }
+}
+
+@keyframes mb-blink {
+  0%,
+  44%,
+  50%,
+  92%,
+  100% {
+    transform: scaleY(1);
+  }
+  47% {
+    transform: scaleY(0.12);
+  }
+  95% {
+    transform: scaleY(0.15);
+  }
+}
+
+@keyframes mb-spark-a {
+  0%,
+  100% {
+    transform: translateY(0px) scale(0.85) rotate(0deg);
+    opacity: 0.7;
+  }
+  50% {
+    transform: translateY(-4px) scale(1.18) rotate(18deg);
+    opacity: 1;
+  }
+}
+
+@keyframes mb-spark-b {
+  0%,
+  100% {
+    transform: translateY(0px) scale(1.1) rotate(0deg);
+    opacity: 0.95;
+  }
+  50% {
+    transform: translateY(3px) scale(0.82) rotate(-16deg);
+    opacity: 0.55;
+  }
+}
+
+@keyframes mb-float-a {
+  0%,
+  100% {
+    transform: translate(0px, 0px) scale(1);
+  }
+  50% {
+    transform: translate(-10px, 12px) scale(1.06);
+  }
+}
+
+@keyframes mb-float-b {
+  0%,
+  100% {
+    transform: translate(0px, 0px) scale(1);
+  }
+  50% {
+    transform: translate(12px, -10px) scale(1.08);
   }
 }
 
 .aru-pressable {
   transition-property: transform, opacity;
-  transition-duration: 110ms;
-  transition-timing-function: ease;
+  transition-duration: 130ms;
+  transition-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .aru-pressable:active,
@@ -94,7 +185,55 @@ view {
 
 .aru-pulse {
   animation-name: aru-pulse;
-  animation-duration: 900ms;
+  animation-duration: 1100ms;
+  animation-iteration-count: infinite;
+  animation-timing-function: ease-in-out;
+}
+
+.mb-bolt-wiggle {
+  animation-name: mb-bolt-wiggle;
+  animation-duration: 2800ms;
+  animation-iteration-count: infinite;
+  animation-timing-function: ease-in-out;
+}
+
+.mb-zap-pop {
+  animation-name: mb-zap-pop;
+  animation-duration: 520ms;
+  animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.mb-blink {
+  animation-name: mb-blink;
+  animation-duration: 4200ms;
+  animation-iteration-count: infinite;
+  animation-timing-function: ease-in-out;
+}
+
+.mb-spark-a {
+  animation-name: mb-spark-a;
+  animation-duration: 1900ms;
+  animation-iteration-count: infinite;
+  animation-timing-function: ease-in-out;
+}
+
+.mb-spark-b {
+  animation-name: mb-spark-b;
+  animation-duration: 2300ms;
+  animation-iteration-count: infinite;
+  animation-timing-function: ease-in-out;
+}
+
+.mb-float-a {
+  animation-name: mb-float-a;
+  animation-duration: 9000ms;
+  animation-iteration-count: infinite;
+  animation-timing-function: ease-in-out;
+}
+
+.mb-float-b {
+  animation-name: mb-float-b;
+  animation-duration: 11000ms;
   animation-iteration-count: infinite;
   animation-timing-function: ease-in-out;
 }

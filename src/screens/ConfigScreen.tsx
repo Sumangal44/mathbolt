@@ -4,6 +4,8 @@ import { Icon } from '../components/Icon.js';
 import { InlineNote } from '../components/Feedback.js';
 import { useApp } from '../app/providers/AppStore.js';
 import { getMode } from '../features/modes.js';
+import { TABLES } from '../features/multiplication/tables.js';
+import { chunkRows, useViewport } from '../utils/viewport.js';
 import type {
   Difficulty,
   KeypadKind,
@@ -23,6 +25,7 @@ function isTableMode(mode: ModeId): boolean {
 /** Workout setup: difficulty, length, timer, keypad and options. */
 export function ConfigScreen({ mode, table }: { mode: ModeId; table?: number }) {
   const { t, theme, settings, startWorkout, pop, tapFeedback, updateSettings } = useApp();
+  const vp = useViewport();
   const meta = getMode(mode);
 
   const [difficulty, setDifficulty] = useState<Difficulty>(settings.defaultDifficulty);
@@ -198,7 +201,7 @@ export function ConfigScreen({ mode, table }: { mode: ModeId; table?: number }) 
       {isTableMode(mode) ? (
         <view style={{ display: 'flex', flexDirection: 'column' }}>
           <SectionHeader title={t('config.table')} />
-          {chipRow([
+          <view style={{ display: 'flex', flexDirection: 'row', marginBottom: '4px' }}>
             <Chip
               key="random"
               label={t('config.table.random')}
@@ -207,19 +210,58 @@ export function ConfigScreen({ mode, table }: { mode: ModeId; table?: number }) 
                 tapFeedback();
                 setSelectedTable(undefined);
               }}
-            />,
-            ...Array.from({ length: 50 }, (_, i) => i + 1).map((n) => (
-              <Chip
-                key={n}
-                label={`${n}`}
-                active={selectedTable === n}
-                onPress={() => {
-                  tapFeedback();
-                  setSelectedTable(n);
-                }}
-              />
-            )),
-          ])}
+            />
+          </view>
+          <Card style={{ padding: '10px', borderRadius: '22px', gap: '6px' }}>
+            {chunkRows(TABLES, vp.isTablet ? 10 : 5).map((row, rowIndex) => (
+              <view
+                key={`cfg-table-row-${rowIndex}`}
+                style={{ width: '100%', display: 'flex', flexDirection: 'row', gap: '6px' }}
+              >
+                {row.map((n) => {
+                  const active = selectedTable === n;
+                  return (
+                    <view
+                      key={n}
+                      bindtap={() => {
+                        tapFeedback();
+                        setSelectedTable(n);
+                      }}
+                      className="aru-pressable"
+                      style={{
+                        flexGrow: 1,
+                        flexShrink: 1,
+                        flexBasis: '0px',
+                        height: vp.compactWidth ? '38px' : '42px',
+                        borderRadius: '13px',
+                        backgroundColor: active ? theme.primary : theme.inset,
+                        backgroundImage: active
+                          ? `linear-gradient(135deg, ${theme.primarySoft}, ${theme.primary})`
+                          : undefined,
+                        borderWidth: '1px',
+                        borderStyle: 'solid',
+                        borderColor: active ? 'rgba(255, 255, 255, 0.32)' : theme.insetBorder,
+                        boxShadow: active ? `0 6px 14px ${theme.primary}40` : theme.shadowDown,
+                        display: 'flex',
+                        alignItems: 'center',
+                        justifyContent: 'center',
+                      }}
+                    >
+                      <text
+                        style={{
+                          fontSize: vp.compactWidth ? '13.5px' : '14.5px',
+                          fontWeight: '700',
+                          color: active ? '#FFFFFF' : theme.text,
+                        }}
+                      >
+                        {`${n}`}
+                      </text>
+                    </view>
+                  );
+                })}
+              </view>
+            ))}
+          </Card>
         </view>
       ) : null}
 

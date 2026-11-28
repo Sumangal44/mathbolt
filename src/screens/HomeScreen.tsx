@@ -1,10 +1,12 @@
 import { Screen, Card, SectionHeader, StatTile, Button, Ring, ProgressBar, EmptyState } from '../components/UI.js';
 import { Icon } from '../components/Icon.js';
+import { MathBoltLogo } from '../components/MathBoltLogo.js';
 import { WeeklyBarChart } from '../components/Charts.js';
 import { useApp } from '../app/providers/AppStore.js';
 import { levelFromXp } from '../services/scoring/xp.js';
 import { dailySeries, recentSessions, weekdayLabelKey } from '../services/analytics/selectors.js';
 import { dayPart, daysBetween, todayKey } from '../utils/date.js';
+import { chunkRows, useViewport } from '../utils/viewport.js';
 import { getMode } from '../features/modes.js';
 import { LESSONS } from '../app/data/lessons.js';
 import type { ModeId } from '../features/types.js';
@@ -15,7 +17,8 @@ const DAILY_GOAL_QUESTIONS = 20;
 
 /** Landing screen: hero workout, level, daily challenge, quick modes, stats, activity. */
 export function HomeScreen() {
-  const { t, theme, profile, settings, push, setTab, startWorkout, tapFeedback } = useApp();
+  const { t, theme, profile, settings, push, setTab, startWorkout, showToast, tapFeedback } = useApp();
+  const vp = useViewport();
 
   const today = todayKey();
   const day = dayPart();
@@ -82,11 +85,40 @@ export function HomeScreen() {
     .slice(0, 6);
 
   const recent = recentSessions(profile, 3);
+  const quickRows = chunkRows(QUICK_MODES, vp.isTablet ? 4 : 2);
+  const statItems = [
+    { key: 'questions', label: t('home.stats.questions'), value: `${profile.totalQuestions}`, icon: 'check', accent: theme.primary },
+    { key: 'accuracy', label: t('home.stats.accuracy'), value: `${overallAccuracy}%`, icon: 'target', accent: theme.success },
+    {
+      key: 'streak',
+      label: t('home.stats.streak'),
+      value: `${profile.streak.current}`,
+      suffix: ` ${t('home.streak.unit')}`,
+      icon: 'flame',
+      accent: theme.warning,
+    },
+    {
+      key: 'speed',
+      label: t('home.stats.speed'),
+      value: avgMs > 0 ? `${(avgMs / 1000).toFixed(1)}s` : '—',
+      icon: 'bolt',
+      accent: theme.primarySoft,
+    },
+  ];
+  const statRows = chunkRows(statItems, vp.isTablet ? 4 : 2);
 
   return (
     <Screen
+      eyebrow="MATHBOLT"
       title={t(`home.greeting.${day}` as MessageKey)}
       subtitle={t('home.subtitle')}
+      leading={
+        <MathBoltLogo
+          size={vp.compactWidth ? 46 : 52}
+          interactive
+          onZap={() => showToast('MathBolt ⚡')}
+        />
+      }
       trailing={
         <view style={{ display: 'flex', flexDirection: 'row', alignItems: 'center', gap: '8px' }}>
           <view
@@ -94,9 +126,9 @@ export function HomeScreen() {
               display: 'flex',
               flexDirection: 'row',
               alignItems: 'center',
-              gap: '6px',
-              paddingLeft: '12px',
-              paddingRight: '12px',
+              gap: '5px',
+              paddingLeft: '11px',
+              paddingRight: '11px',
               height: '38px',
               borderRadius: '19px',
               backgroundColor: theme.glassSurface,
@@ -107,8 +139,8 @@ export function HomeScreen() {
               boxShadow: theme.shadowUp,
             }}
           >
-            <Icon name="flame" size={17} color={theme.warning} />
-            <text style={{ fontSize: '15px', fontWeight: '800', color: theme.text }}>
+            <Icon name="flame" size={16} color={theme.warning} />
+            <text style={{ fontSize: '14px', fontWeight: '800', color: theme.text }}>
               {`${profile.streak.current}`}
             </text>
           </view>
@@ -122,14 +154,17 @@ export function HomeScreen() {
               width: '38px',
               height: '38px',
               borderRadius: '19px',
-              backgroundImage: `linear-gradient(135deg, ${theme.primary}, ${theme.primarySoft})`,
-              boxShadow: `0 6px 14px ${theme.primary}40`,
+              backgroundImage: `linear-gradient(135deg, ${theme.primarySoft}, ${theme.primary})`,
+              borderWidth: '1px',
+              borderStyle: 'solid',
+              borderColor: 'rgba(255, 255, 255, 0.34)',
+              boxShadow: `0 6px 14px ${theme.primary}44`,
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'center',
             }}
           >
-            <text style={{ fontSize: '14px', fontWeight: '800', color: '#FFFFFF' }}>
+            <text style={{ fontSize: '13.5px', fontWeight: '800', color: '#FFFFFF' }}>
               {`L${levelInfo.level}`}
             </text>
           </view>
@@ -141,13 +176,14 @@ export function HomeScreen() {
         style={{
           display: 'flex',
           flexDirection: 'column',
-          borderRadius: '24px',
-          padding: '20px',
-          backgroundImage: `linear-gradient(135deg, ${theme.primary}, ${theme.primaryDeep})`,
+          borderRadius: '26px',
+          padding: vp.compactWidth ? '18px' : '22px',
+          backgroundColor: theme.primary,
+          backgroundImage: `linear-gradient(140deg, ${theme.primarySoft} 0%, ${theme.primary} 48%, ${theme.primaryDeep} 100%)`,
           borderWidth: '1px',
           borderStyle: 'solid',
-          borderColor: 'rgba(255, 255, 255, 0.28)',
-          boxShadow: `0 16px 32px ${theme.primary}48`,
+          borderColor: 'rgba(255, 255, 255, 0.38)',
+          boxShadow: `0 18px 34px ${theme.primary}4D`,
           marginBottom: '14px',
         }}
       >
@@ -321,32 +357,62 @@ export function HomeScreen() {
         actionLabel={t('common.viewAll')}
         onAction={() => setTab('practice')}
       />
-      <view style={{ display: 'flex', flexDirection: 'row', flexWrap: 'wrap' }}>
-        {QUICK_MODES.map((mode) => {
-          const meta = getMode(mode);
-          return (
-            <Card
-              key={mode}
-              onPress={() => quickStart(mode)}
-              style={{
-                flexDirection: 'row',
-                alignItems: 'center',
-                paddingLeft: '14px',
-                paddingRight: '14px',
-                paddingTop: '11px',
-                paddingBottom: '11px',
-                borderRadius: '18px',
-                marginRight: '9px',
-                marginBottom: '9px',
-              }}
-            >
-              <Icon name={meta.icon} size={16} color={theme.primary} style={{ marginRight: '7px' }} />
-              <text style={{ fontSize: '13.5px', fontWeight: '700', color: theme.text }}>
-                {t(meta.labelKey as MessageKey)}
-              </text>
-            </Card>
-          );
-        })}
+      <view style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
+        {quickRows.map((row, rowIndex) => (
+          <view
+            key={`quick-row-${rowIndex}`}
+            style={{ width: '100%', display: 'flex', flexDirection: 'row', gap: '10px' }}
+          >
+            {row.map((mode) => {
+              const meta = getMode(mode);
+              return (
+                <Card
+                  key={mode}
+                  onPress={() => quickStart(mode)}
+                  style={{
+                    flexGrow: 1,
+                    flexShrink: 1,
+                    flexBasis: '0px',
+                    flexDirection: 'row',
+                    alignItems: 'center',
+                    paddingLeft: '14px',
+                    paddingRight: '14px',
+                    paddingTop: '12px',
+                    paddingBottom: '12px',
+                    borderRadius: '20px',
+                  }}
+                >
+                  <view
+                    style={{
+                      width: '30px',
+                      height: '30px',
+                      borderRadius: '15px',
+                      backgroundColor: `${theme.primary}18`,
+                      display: 'flex',
+                      alignItems: 'center',
+                      justifyContent: 'center',
+                      marginRight: '9px',
+                    }}
+                  >
+                    <Icon name={meta.icon} size={15} color={theme.primary} />
+                  </view>
+                  <text
+                    style={{
+                      flexGrow: 1,
+                      flexShrink: 1,
+                      flexBasis: '0px',
+                      fontSize: vp.compactWidth ? '13px' : '13.5px',
+                      fontWeight: '700',
+                      color: theme.text,
+                    }}
+                  >
+                    {t(meta.labelKey as MessageKey)}
+                  </text>
+                </Card>
+              );
+            })}
+          </view>
+        ))}
       </view>
 
       {/* continue learning */}
@@ -392,33 +458,24 @@ export function HomeScreen() {
 
       {/* numbers */}
       <SectionHeader title={t('home.stats.title')} />
-      <view style={{ display: 'flex', flexDirection: 'row' }}>
-        <StatTile
-          label={t('home.stats.questions')}
-          value={`${profile.totalQuestions}`}
-          icon="check"
-        />
-        <StatTile
-          label={t('home.stats.accuracy')}
-          value={`${overallAccuracy}%`}
-          icon="target"
-          accent={theme.success}
-        />
-      </view>
-      <view style={{ display: 'flex', flexDirection: 'row' }}>
-        <StatTile
-          label={t('home.stats.streak')}
-          value={`${profile.streak.current}`}
-          suffix={` ${t('home.streak.unit')}`}
-          icon="flame"
-          accent={theme.warning}
-        />
-        <StatTile
-          label={t('home.stats.speed')}
-          value={avgMs > 0 ? `${(avgMs / 1000).toFixed(1)}s` : '—'}
-          icon="bolt"
-          accent={theme.primarySoft}
-        />
+      <view style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
+        {statRows.map((row, rowIndex) => (
+          <view
+            key={`stat-row-${rowIndex}`}
+            style={{ width: '100%', display: 'flex', flexDirection: 'row', gap: '10px' }}
+          >
+            {row.map((item) => (
+              <StatTile
+                key={item.key}
+                label={item.label}
+                value={item.value}
+                suffix={item.suffix}
+                icon={item.icon}
+                accent={item.accent}
+              />
+            ))}
+          </view>
+        ))}
       </view>
 
       {/* weekly activity */}

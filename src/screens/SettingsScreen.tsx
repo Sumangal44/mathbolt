@@ -47,10 +47,25 @@ export function SettingsScreen() {
     checked: boolean,
     onChange: (value: boolean) => void,
     rowKey: string,
+    badgeColor: string = theme.primary,
   ) => (
     <view key={rowKey}>
-      <view style={{ display: 'flex', flexDirection: 'row', alignItems: 'center', minHeight: '50px' }}>
-        <Icon name={icon} size={18} color={theme.primary} style={{ marginRight: '11px' }} />
+      <view style={{ display: 'flex', flexDirection: 'row', alignItems: 'center', minHeight: '52px' }}>
+        <view
+          style={{
+            width: '32px',
+            height: '32px',
+            borderRadius: '10px',
+            backgroundColor: badgeColor,
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            marginRight: '12px',
+            boxShadow: `0 4px 10px ${badgeColor}38`,
+          }}
+        >
+          <Icon name={icon} size={17} color="#FFFFFF" />
+        </view>
         <text style={{ flexGrow: 1, flexShrink: 1, flexBasis: '0px', fontSize: '15px', fontWeight: '600', color: theme.text }}>
           {label}
         </text>
@@ -99,9 +114,9 @@ export function SettingsScreen() {
       {/* feedback */}
       <SectionHeader title={t('settings.feedback')} />
       <Card style={{ paddingTop: '6px', paddingBottom: '6px' }}>
-        {switchRow('volume', t('settings.sound'), settings.sound, (value) => updateSettings({ sound: value }), 'sound')}
+        {switchRow('volume', t('settings.sound'), settings.sound, (value) => updateSettings({ sound: value }), 'sound', theme.primary)}
         {divider}
-        {switchRow('vibrate', t('settings.haptics'), settings.haptics, (value) => updateSettings({ haptics: value }), 'haptics')}
+        {switchRow('vibrate', t('settings.haptics'), settings.haptics, (value) => updateSettings({ haptics: value }), 'haptics', theme.accent)}
       </Card>
 
       {/* defaults */}
@@ -162,15 +177,16 @@ export function SettingsScreen() {
           settings.defaultTimed,
           (value) => updateSettings({ defaultTimed: value }),
           'defaultTimed',
+          theme.success,
         )}
       </Card>
 
       {/* data */}
       <SectionHeader title={t('settings.data')} />
       <Card style={{ paddingTop: '6px', paddingBottom: '6px' }}>
-        <Row label={t('settings.export')} icon="download" onPress={doExport} />
+        <Row label={t('settings.export')} icon="download" iconBadge iconColor={theme.primary} onPress={doExport} />
         {divider}
-        <Row label={t('settings.reset')} icon="trash" danger onPress={() => setResetOpen(true)} />
+        <Row label={t('settings.reset')} icon="trash" iconBadge danger onPress={() => setResetOpen(true)} />
       </Card>
       <text style={{ fontSize: '12px', color: theme.muted, marginTop: '8px' }}>
         {`${profile.totalSessions} · ${profile.totalQuestions} · ${t('xp.label')} ${profile.xp}`}

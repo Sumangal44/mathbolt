@@ -5,7 +5,7 @@ import { AppProvider, useApp } from './app/providers/AppStore.js';
 import { useViewport } from './utils/viewport.js';
 import { TabBar } from './components/TabBar.js';
 import { ToastHost } from './components/Feedback.js';
-import { Icon } from './components/Icon.js';
+import { MathBoltLogo } from './components/MathBoltLogo.js';
 import { Ambient } from './components/UI.js';
 
 import { HomeScreen } from './screens/HomeScreen.js';
@@ -35,40 +35,30 @@ function Splash() {
         flexDirection: 'column',
         alignItems: 'center',
         justifyContent: 'center',
-        gap: '14px',
+        gap: '16px',
       }}
     >
+      <MathBoltLogo size={88} />
+      <text style={{ fontSize: '24px', fontWeight: '800', color: theme.text, letterSpacing: '-0.5px' }}>
+        MathBolt
+      </text>
       <view
         style={{
-          width: '76px',
-          height: '76px',
-          borderRadius: '24px',
-          backgroundColor: theme.primary,
-          display: 'flex',
-          alignItems: 'center',
-          justifyContent: 'center',
-          boxShadow: `0 14px 30px ${theme.primary}55`,
-        }}
-      >
-        <Icon name="zap" size={38} color={theme.textInverse} />
-      </view>
-      <text style={{ fontSize: '19px', fontWeight: '800', color: theme.text }}>ARU</text>
-      <view
-        style={{
-          width: '120px',
-          height: '5px',
+          width: '132px',
+          height: '6px',
           borderRadius: '3px',
           backgroundColor: theme.inset,
+          boxShadow: theme.shadowDown,
           display: 'flex',
         }}
       >
         <view
           className="aru-pulse"
           style={{
-            width: '60%',
-            height: '5px',
+            width: '62%',
+            height: '6px',
             borderRadius: '3px',
-            backgroundColor: theme.primary,
+            backgroundImage: `linear-gradient(90deg, ${theme.primarySoft}, ${theme.primary})`,
           }}
         />
       </view>

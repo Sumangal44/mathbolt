@@ -7,6 +7,7 @@ import {
   SwitchThumb,
 } from '@lynx-js/lynx-ui';
 import { useApp } from '../app/providers/AppStore.js';
+import { useViewport } from '../utils/viewport.js';
 import { Icon } from './Icon.js';
 
 /* ------------------------------------------------------------------ */
@@ -17,6 +18,8 @@ export function Screen({
   children,
   title,
   subtitle,
+  eyebrow,
+  leading,
   trailing,
   scroll = true,
   contentStyle,
@@ -25,23 +28,28 @@ export function Screen({
   children: ReactNode;
   title?: string;
   subtitle?: string;
+  eyebrow?: string;
+  leading?: ReactNode;
   trailing?: ReactNode;
   scroll?: boolean;
   contentStyle?: CSSProperties;
   onBack?: () => void;
 }) {
   const { theme, tapFeedback } = useApp();
+  const vp = useViewport();
+  const padX = `${vp.screenPadding}px`;
+  const maxW = `${vp.contentMaxWidth}px`;
 
   const body = (
     <view
       style={{
         width: '100%',
-        maxWidth: '680px',
+        maxWidth: maxW,
         alignSelf: 'center',
         display: 'flex',
         flexDirection: 'column',
-        paddingLeft: '20px',
-        paddingRight: '20px',
+        paddingLeft: padX,
+        paddingRight: padX,
         paddingBottom: '40px',
         ...(contentStyle ?? {}),
       }}
@@ -62,13 +70,15 @@ export function Screen({
         flexDirection: 'column',
       }}
     >
-      {(title || trailing || onBack) && (
+      {(title || leading || trailing || onBack) && (
         <view
           style={{
             width: '100%',
-            paddingLeft: '20px',
-            paddingRight: '20px',
-            paddingTop: '14px',
+            maxWidth: maxW,
+            alignSelf: 'center',
+            paddingLeft: padX,
+            paddingRight: padX,
+            paddingTop: vp.compactHeight ? '10px' : '14px',
             paddingBottom: '10px',
             display: 'flex',
             flexDirection: 'row',
@@ -87,7 +97,11 @@ export function Screen({
                 width: '40px',
                 height: '40px',
                 borderRadius: '20px',
-                backgroundColor: theme.surface,
+                backgroundColor: theme.glassSurface,
+                backgroundImage: theme.glassGradient,
+                borderWidth: '1px',
+                borderStyle: 'solid',
+                borderColor: theme.glassBorder,
                 boxShadow: theme.shadowUp,
                 display: 'flex',
                 alignItems: 'center',
@@ -97,22 +111,37 @@ export function Screen({
             >
               <Icon name="chevronLeft" size={20} color={theme.text} />
             </LynxButton>
+          ) : leading ? (
+            <view style={{ marginRight: '12px' }}>{leading}</view>
           ) : null}
           <view style={{ flexGrow: 1, flexShrink: 1, flexBasis: '0px', display: 'flex', flexDirection: 'column' }}>
+            {eyebrow ? (
+              <text
+                style={{
+                  fontSize: '12px',
+                  fontWeight: '800',
+                  color: theme.primary,
+                  letterSpacing: '0.6px',
+                  marginBottom: '2px',
+                }}
+              >
+                {eyebrow}
+              </text>
+            ) : null}
             {title ? (
               <text
                 style={{
-                  fontSize: '28px',
+                  fontSize: vp.compactWidth ? '25px' : vp.isTablet ? '32px' : '29px',
                   fontWeight: '800',
                   color: theme.text,
-                  letterSpacing: '-0.5px',
+                  letterSpacing: '-0.6px',
                 }}
               >
                 {title}
               </text>
             ) : null}
             {subtitle ? (
-              <text style={{ fontSize: '14px', color: theme.muted, marginTop: '4px' }}>
+              <text style={{ fontSize: '13.5px', color: theme.muted, marginTop: '3px' }}>
                 {subtitle}
               </text>
             ) : null}
@@ -135,7 +164,7 @@ export function Screen({
 }
 
 /* ------------------------------------------------------------------ */
-/* Ambient decorative shapes                                           */
+/* Ambient liquid glass shapes                                         */
 /* ------------------------------------------------------------------ */
 
 export function Ambient() {
@@ -152,35 +181,38 @@ export function Ambient() {
       }}
     >
       <view
+        className="mb-float-a"
         style={{
           position: 'absolute',
-          top: '-110px',
-          right: '-70px',
-          width: '260px',
-          height: '260px',
-          borderRadius: '130px',
+          top: '-100px',
+          right: '-65px',
+          width: '280px',
+          height: '280px',
+          borderRadius: '140px',
           backgroundColor: theme.ambientA,
         }}
       />
       <view
+        className="mb-float-b"
         style={{
           position: 'absolute',
-          top: '60px',
-          left: '-95px',
-          width: '210px',
-          height: '210px',
-          borderRadius: '105px',
+          top: '120px',
+          left: '-105px',
+          width: '240px',
+          height: '240px',
+          borderRadius: '120px',
           backgroundColor: theme.ambientB,
         }}
       />
       <view
+        className="mb-float-a"
         style={{
           position: 'absolute',
-          bottom: '-60px',
-          right: '-50px',
-          width: '220px',
-          height: '220px',
-          borderRadius: '110px',
+          bottom: '-70px',
+          right: '-40px',
+          width: '250px',
+          height: '250px',
+          borderRadius: '125px',
           backgroundColor: theme.ambientC,
         }}
       />
@@ -209,7 +241,7 @@ export function Card({
     flexDirection: 'column',
     backgroundColor: inset ? theme.inset : theme.glassSurface,
     backgroundImage: inset ? undefined : theme.glassGradient,
-    borderRadius: '22px',
+    borderRadius: '24px',
     borderWidth: '1px',
     borderStyle: 'solid',
     borderColor: inset ? theme.insetBorder : theme.glassBorder,
@@ -244,7 +276,7 @@ export function SectionHeader({
   actionLabel?: string;
   onAction?: () => void;
 }) {
-  const { theme } = useApp();
+  const { theme, tapFeedback } = useApp();
   return (
     <view
       style={{
@@ -252,23 +284,30 @@ export function SectionHeader({
         flexDirection: 'row',
         alignItems: 'center',
         justifyContent: 'space-between',
-        marginTop: '24px',
+        marginTop: '22px',
         marginBottom: '12px',
       }}
     >
-      <text style={{ fontSize: '18px', fontWeight: '700', color: theme.text }}>{title}</text>
+      <text style={{ fontSize: '18px', fontWeight: '800', color: theme.text, letterSpacing: '-0.3px' }}>
+        {title}
+      </text>
       {actionLabel && onAction ? (
         <view
-          bindtap={onAction}
+          bindtap={() => {
+            tapFeedback();
+            onAction();
+          }}
           className="aru-pressable"
           style={{
-            paddingTop: '4px',
-            paddingBottom: '4px',
-            paddingLeft: '6px',
-            paddingRight: '6px',
+            paddingTop: '5px',
+            paddingBottom: '5px',
+            paddingLeft: '11px',
+            paddingRight: '11px',
+            borderRadius: '999px',
+            backgroundColor: `${theme.primary}16`,
           }}
         >
-          <text style={{ fontSize: '13px', fontWeight: '600', color: theme.primary }}>
+          <text style={{ fontSize: '12.5px', fontWeight: '700', color: theme.primary }}>
             {actionLabel}
           </text>
         </view>
@@ -302,39 +341,37 @@ export function StatTile({
         flexDirection: 'column',
         backgroundColor: theme.glassSurface,
         backgroundImage: theme.glassGradient,
-        borderRadius: '20px',
+        borderRadius: '22px',
         borderWidth: '1px',
         borderStyle: 'solid',
         borderColor: theme.glassBorder,
         padding: '14px',
         boxShadow: theme.shadowUp,
-        marginRight: '10px',
-        marginBottom: '10px',
       }}
     >
       {icon ? (
         <view
           style={{
-            width: '30px',
-            height: '30px',
-            borderRadius: '15px',
+            width: '32px',
+            height: '32px',
+            borderRadius: '16px',
             backgroundColor: `${tint}1F`,
             display: 'flex',
             alignItems: 'center',
             justifyContent: 'center',
-            marginBottom: '8px',
+            marginBottom: '9px',
           }}
         >
           <Icon name={icon} size={16} color={tint} />
         </view>
       ) : null}
-      <text style={{ fontSize: '22px', fontWeight: '800', color: theme.text }}>
+      <text style={{ fontSize: '22px', fontWeight: '800', color: theme.text, letterSpacing: '-0.4px' }}>
         {value}
         {suffix ? (
           <text style={{ fontSize: '13px', color: theme.muted, fontWeight: '600' }}>{suffix}</text>
         ) : null}
       </text>
-      <text style={{ fontSize: '12px', color: theme.muted, marginTop: '2px' }}>{label}</text>
+      <text style={{ fontSize: '12px', color: theme.muted, marginTop: '3px', fontWeight: '600' }}>{label}</text>
     </view>
   );
 }
@@ -360,13 +397,13 @@ export function EmptyState({
         flexDirection: 'column',
         alignItems: 'center',
         justifyContent: 'center',
-        paddingTop: '44px',
-        paddingBottom: '44px',
+        paddingTop: '40px',
+        paddingBottom: '40px',
         paddingLeft: '24px',
         paddingRight: '24px',
         backgroundColor: theme.glassSurface,
         backgroundImage: theme.glassGradient,
-        borderRadius: '24px',
+        borderRadius: '26px',
         borderWidth: '1px',
         borderStyle: 'solid',
         borderColor: theme.glassBorder,
@@ -387,7 +424,7 @@ export function EmptyState({
       >
         <Icon name={icon} size={28} color={theme.primary} />
       </view>
-      <text style={{ width: '100%', fontSize: '17px', fontWeight: '700', color: theme.text, textAlign: 'center' }}>
+      <text style={{ width: '100%', fontSize: '17px', fontWeight: '800', color: theme.text, textAlign: 'center' }}>
         {title}
       </text>
       <text
@@ -403,7 +440,7 @@ export function EmptyState({
         {body}
       </text>
       {actionLabel && onAction ? (
-        <view style={{ marginTop: '16px', alignSelf: 'stretch' }}>
+        <view style={{ marginTop: '18px', alignSelf: 'stretch' }}>
           <Button label={actionLabel} variant="primary" onPress={onAction} />
         </view>
       ) : null}
@@ -436,19 +473,19 @@ export function Button({
 }) {
   const { theme, tapFeedback } = useApp();
 
-  const heightPx = size === 'lg' ? 56 : size === 'sm' ? 40 : 50;
-  const fontSize = size === 'lg' ? '17px' : size === 'sm' ? '14px' : '16px';
+  const heightPx = size === 'lg' ? 54 : size === 'sm' ? 40 : 48;
+  const fontSize = size === 'lg' ? '16.5px' : size === 'sm' ? '14px' : '15.5px';
 
   const palette = {
     primary: {
       backgroundColor: disabled ? theme.inset : theme.primary,
       backgroundImage: disabled
         ? undefined
-        : `linear-gradient(135deg, ${theme.primary}, ${theme.primaryDeep})`,
-      borderColor: disabled ? theme.insetBorder : 'rgba(255, 255, 255, 0.24)',
+        : `linear-gradient(135deg, ${theme.primarySoft}, ${theme.primary} 55%, ${theme.primaryDeep})`,
+      borderColor: disabled ? theme.insetBorder : 'rgba(255, 255, 255, 0.34)',
       borderWidth: '1px',
       color: disabled ? theme.muted : '#FFFFFF',
-      boxShadow: disabled ? 'none' : `0 10px 24px ${theme.primary}45`,
+      boxShadow: disabled ? 'none' : `0 12px 24px ${theme.primary}44`,
     },
     secondary: {
       backgroundColor: theme.glassSurface,
@@ -469,7 +506,7 @@ export function Button({
     danger: {
       backgroundColor: theme.error,
       backgroundImage: undefined,
-      borderColor: 'rgba(255, 255, 255, 0.22)',
+      borderColor: 'rgba(255, 255, 255, 0.28)',
       borderWidth: '1px',
       color: '#FFFFFF',
       boxShadow: `0 10px 22px ${theme.error}40`,
@@ -517,7 +554,7 @@ export function Button({
           fontSize,
           fontWeight: '700',
           color: palette.color,
-          letterSpacing: '0.2px',
+          letterSpacing: '0.1px',
         }}
       >
         {label}
@@ -546,7 +583,7 @@ export function SegmentedControl<T extends string>({
         display: 'flex',
         flexDirection: 'row',
         backgroundColor: theme.inset,
-        borderRadius: '16px',
+        borderRadius: '18px',
         borderWidth: '1px',
         borderStyle: 'solid',
         borderColor: theme.insetBorder,
@@ -569,7 +606,7 @@ export function SegmentedControl<T extends string>({
               flexShrink: 1,
               flexBasis: '0px',
               height: '38px',
-              borderRadius: '12px',
+              borderRadius: '14px',
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'center',
@@ -583,7 +620,7 @@ export function SegmentedControl<T extends string>({
           >
             <text
               style={{
-                fontSize: '14px',
+                fontSize: '13.5px',
                 fontWeight: active ? '700' : '600',
                 color: active ? theme.text : theme.muted,
               }}
@@ -619,13 +656,13 @@ export function Switch({
       <SwitchTrack
         style={{
           width: '52px',
-          height: '30px',
-          borderRadius: '15px',
-          backgroundColor: checked ? theme.primary : theme.inset,
+          height: '31px',
+          borderRadius: '16px',
+          backgroundColor: checked ? theme.success : theme.inset,
           borderWidth: '1px',
           borderStyle: 'solid',
-          borderColor: checked ? 'rgba(255, 255, 255, 0.22)' : theme.insetBorder,
-          boxShadow: checked ? `0 4px 12px ${theme.primary}40` : theme.shadowDown,
+          borderColor: checked ? 'rgba(255, 255, 255, 0.28)' : theme.insetBorder,
+          boxShadow: checked ? `0 4px 12px ${theme.success}44` : theme.shadowDown,
           display: 'flex',
           flexDirection: 'row',
           alignItems: 'center',
@@ -639,7 +676,7 @@ export function Switch({
             height: '24px',
             borderRadius: '12px',
             backgroundColor: '#FFFFFF',
-            boxShadow: '0 2px 5px rgba(0,0,0,0.18)',
+            boxShadow: '0 2px 6px rgba(0, 0, 0, 0.22)',
           }}
         />
       </SwitchTrack>
@@ -668,21 +705,21 @@ export function Chip({
       }}
       className="aru-pressable"
       style={{
-        height: '40px',
-        paddingLeft: '16px',
-        paddingRight: '16px',
-        borderRadius: '20px',
+        height: '38px',
+        paddingLeft: '15px',
+        paddingRight: '15px',
+        borderRadius: '19px',
         display: 'flex',
         flexDirection: 'row',
         alignItems: 'center',
         backgroundColor: active ? theme.primary : theme.glassSurface,
         backgroundImage: active
-          ? `linear-gradient(135deg, ${theme.primary}, ${theme.primaryDeep})`
+          ? `linear-gradient(135deg, ${theme.primarySoft}, ${theme.primary} 55%, ${theme.primaryDeep})`
           : theme.glassGradient,
         borderWidth: '1px',
         borderStyle: 'solid',
-        borderColor: active ? 'rgba(255, 255, 255, 0.28)' : theme.glassBorder,
-        boxShadow: active ? `0 8px 18px ${theme.primary}40` : theme.shadowUp,
+        borderColor: active ? 'rgba(255, 255, 255, 0.34)' : theme.glassBorder,
+        boxShadow: active ? `0 8px 18px ${theme.primary}44` : theme.shadowUp,
         marginRight: '8px',
         marginBottom: '8px',
       }}
@@ -697,8 +734,8 @@ export function Chip({
       ) : null}
       <text
         style={{
-          fontSize: '14px',
-          fontWeight: '600',
+          fontSize: '13.5px',
+          fontWeight: active ? '700' : '600',
           color: active ? '#FFFFFF' : theme.text,
         }}
       >
@@ -713,6 +750,8 @@ export function Row({
   value,
   onPress,
   icon,
+  iconColor,
+  iconBadge = false,
   danger = false,
   trailing,
 }: {
@@ -720,11 +759,14 @@ export function Row({
   value?: string;
   onPress?: () => void;
   icon?: string;
+  iconColor?: string;
+  iconBadge?: boolean;
   danger?: boolean;
   trailing?: ReactNode;
 }) {
   const { theme, tapFeedback } = useApp();
   const tint = danger ? theme.error : theme.text;
+  const badgeColor = danger ? theme.error : iconColor ?? theme.primary;
 
   const content = (
     <view
@@ -732,7 +774,7 @@ export function Row({
         display: 'flex',
         flexDirection: 'row',
         alignItems: 'center',
-        minHeight: '54px',
+        minHeight: '52px',
         paddingTop: '8px',
         paddingBottom: '8px',
       }}
@@ -740,20 +782,23 @@ export function Row({
       {icon ? (
         <view
           style={{
-            width: '34px',
-            height: '34px',
-            borderRadius: '17px',
-            backgroundColor: danger ? theme.errorSoft : `${theme.primary}14`,
+            width: '32px',
+            height: '32px',
+            borderRadius: iconBadge ? '10px' : '16px',
+            backgroundColor: iconBadge ? badgeColor : danger ? theme.errorSoft : `${badgeColor}18`,
             display: 'flex',
             alignItems: 'center',
             justifyContent: 'center',
             marginRight: '12px',
+            boxShadow: iconBadge ? `0 4px 10px ${badgeColor}38` : 'none',
           }}
         >
-          <Icon name={icon} size={17} color={danger ? theme.error : theme.primary} />
+          <Icon name={icon} size={17} color={iconBadge ? '#FFFFFF' : badgeColor} />
         </view>
       ) : null}
-      <text style={{ flexGrow: 1, flexShrink: 1, flexBasis: '0px', fontSize: '15px', fontWeight: '600', color: tint }}>{label}</text>
+      <text style={{ flexGrow: 1, flexShrink: 1, flexBasis: '0px', fontSize: '15px', fontWeight: '600', color: tint }}>
+        {label}
+      </text>
       {value ? (
         <text
           style={{
@@ -820,6 +865,7 @@ export function ProgressBar({
           height: `${height}px`,
           borderRadius: `${height / 2}px`,
           backgroundColor: color ?? theme.primary,
+          backgroundImage: color ? undefined : `linear-gradient(90deg, ${theme.primarySoft}, ${theme.primary})`,
         }}
       />
     </view>

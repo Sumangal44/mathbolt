@@ -2,7 +2,7 @@ import type { en } from './en.js';
 
 /** Bengali (বাংলা) - keys mirror `en` exactly. */
 export const bn: Record<keyof typeof en, string> = {
-  'app.name': 'ARU গণিত ওয়ার্কআউট',
+  'app.name': 'MathBolt',
 
   'nav.home': 'হোম',
   'nav.practice': 'অনুশীলন',
@@ -146,7 +146,7 @@ export const bn: Record<keyof typeof en, string> = {
   'results.practiceIncorrect': 'ভুল প্রশ্ন অনুশীলন ({count})',
   'results.home': 'হোমে ফিরুন',
   'results.share': 'ফলাফল শেয়ার',
-  'results.shareText': 'আমি ARU গণিত ওয়ার্কআউটে {mode}-এ {accuracy}% নির্ভুলতায় {score} স্কোর করেছি!',
+  'results.shareText': 'আমি MathBolt-এ {mode}-এ {accuracy}% নির্ভুলতায় {score} স্কোর করেছি!',
   'results.perfect': 'নিখুঁত! একটিও ভুল নেই।',
   'results.great': 'দারুণ - গতি বজায় রাখুন।',
   'results.good': 'ভালো প্রচেষ্টা, ধাপে ধাপে।',
@@ -252,7 +252,7 @@ export const bn: Record<keyof typeof en, string> = {
   'settings.export': 'ডেটা রপ্তানি',
   'settings.exportDone': 'আপনার ডেটা নিয়ে শেয়ার শিট খোলা হয়েছে',
   'settings.privacy': 'গোপনীয়তা',
-  'settings.privacyBody': 'ARU গণিত ওয়ার্কআউট সবকিছু শুধু এই ডিভাইসে রাখে। কোনো অ্যাকাউন্ট নেই, কোনো ট্র্যাকিং নেই, ইন্টারনেট নেই এবং আপনার ডেটা কোথাও যায় না।',
+  'settings.privacyBody': 'MathBolt সবকিছু শুধু এই ডিভাইসে রাখে। কোনো অ্যাকাউন্ট নেই, কোনো ট্র্যাকিং নেই, ইন্টারনেট নেই এবং আপনার ডেটা কোথাও যায় না।',
   'settings.about': 'সম্পর্কে',
   'settings.version': 'সংস্করণ {version}',
   'settings.offline': 'সম্পূর্ণ অফলাইনে কাজ করে',

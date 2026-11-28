@@ -7,6 +7,8 @@ export interface ViewportMetrics {
   compactHeight: boolean;
   isTablet: boolean;
   chartWidth: number;
+  screenPadding: number;
+  contentMaxWidth: number;
   topInset: number;
   bottomInset: number;
 }
@@ -84,8 +86,10 @@ export function getViewport(): ViewportMetrics {
   const compactWidth = dpWidth < 375;
   const compactHeight = dpHeight < 760;
   const isTablet = dpWidth >= 600;
-  const contentMaxWidth = Math.min(dpWidth, 640);
-  const chartWidth = Math.min(440, Math.max(220, Math.round(contentMaxWidth - (isTablet ? 96 : 76))));
+  const screenPadding = compactWidth ? 16 : isTablet ? 28 : 20;
+  const contentMaxWidth = isTablet ? 740 : 680;
+  const chartBase = Math.min(dpWidth, contentMaxWidth);
+  const chartWidth = Math.min(480, Math.max(220, Math.round(chartBase - (isTablet ? 96 : 72))));
 
   return {
     dpWidth,
@@ -94,6 +98,8 @@ export function getViewport(): ViewportMetrics {
     compactHeight,
     isTablet,
     chartWidth,
+    screenPadding,
+    contentMaxWidth,
     topInset,
     bottomInset,
   };

@@ -6,22 +6,36 @@
     android:viewportHeight="108">
     <!-- Brand tile -->
     <path
-        android:fillColor="#6759E8"
+        android:fillColor="#0A84FF"
         android:pathData="M26,2 h56 a24,24 0 0 1 24,24 v56 a24,24 0 0 1 -24,24 h-56 a24,24 0 0 1 -24,-24 v-56 a24,24 0 0 1 24,-24 z" />
-    <!-- Soft inner highlight -->
+    <!-- Liquid glass top highlight -->
     <path
-        android:fillColor="#1AFFFFFF"
+        android:fillColor="#26FFFFFF"
         android:pathData="M26,2 h56 a24,24 0 0 1 24,24 v18 h-104 v-18 a24,24 0 0 1 24,-24 z" />
-    <!-- Square-root mark -->
+    <!-- MathBolt lightning mascot body -->
     <path
+        android:fillColor="#FFD633"
         android:strokeColor="#FFFFFF"
-        android:strokeWidth="8"
-        android:strokeLineCap="round"
+        android:strokeWidth="3.5"
         android:strokeLineJoin="round"
-        android:fillColor="#00000000"
-        android:pathData="M22,55 L36,55 L46,77 L69,31 L82,31" />
-    <!-- Accent dot -->
+        android:pathData="M61,16 L28,57 L49,57 L41,92 L79,48 L56,48 Z" />
+    <!-- Cute eyes & smile -->
     <path
-        android:fillColor="#B7AEFF"
-        android:pathData="M86,66 m-6,0 a6,6 0 1 0 12,0 a6,6 0 1 0 -12,0" />
+        android:fillColor="#FFFFFF"
+        android:pathData="M45,44 m-4,0 a4,4 0 1 0 8,0 a4,4 0 1 0 -8,0" />
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M59,44 m-4,0 a4,4 0 1 0 8,0 a4,4 0 1 0 -8,0" />
+    <path
+        android:fillColor="#141B2D"
+        android:pathData="M46,44 m-2.2,0 a2.2,2.2 0 1 0 4.4,0 a2.2,2.2 0 1 0 -4.4,0" />
+    <path
+        android:fillColor="#141B2D"
+        android:pathData="M58,44 m-2.2,0 a2.2,2.2 0 1 0 4.4,0 a2.2,2.2 0 1 0 -4.4,0" />
+    <path
+        android:strokeColor="#141B2D"
+        android:strokeWidth="2.8"
+        android:strokeLineCap="round"
+        android:fillColor="#00000000"
+        android:pathData="M47,53 Q52,58 58,52" />
 </vector>

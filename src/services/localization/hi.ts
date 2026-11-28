@@ -2,7 +2,7 @@ import type { en } from './en.js';
 
 /** Hindi (हिन्दी) - keys mirror `en` exactly. */
 export const hi: Record<keyof typeof en, string> = {
-  'app.name': 'ARU गणित वर्कआउट',
+  'app.name': 'MathBolt',
 
   'nav.home': 'होम',
   'nav.practice': 'अभ्यास',
@@ -146,7 +146,7 @@ export const hi: Record<keyof typeof en, string> = {
   'results.practiceIncorrect': 'ग़लत प्रश्न अभ्यास करें ({count})',
   'results.home': 'होम पर लौटें',
   'results.share': 'परिणाम साझा करें',
-  'results.shareText': 'मैंने ARU गणित वर्कआउट में {mode} में {accuracy}% शुद्धता के साथ {score} स्कोर किया!',
+  'results.shareText': 'मैंने MathBolt में {mode} में {accuracy}% शुद्धता के साथ {score} स्कोर किया!',
   'results.perfect': 'निर्दोष! एक भी ग़लती नहीं।',
   'results.great': 'शानदार - गति बनाए रखें।',
   'results.good': 'अच्छा प्रयास, कदम-दर-कदम।',
@@ -252,7 +252,7 @@ export const hi: Record<keyof typeof en, string> = {
   'settings.export': 'डेटा निर्यात करें',
   'settings.exportDone': 'आपके डेटा के साथ शेयर शीट खुल गई',
   'settings.privacy': 'गोपनीयता',
-  'settings.privacyBody': 'ARU गणित वर्कआउट सब कुछ केवल इस डिवाइस पर रखता है। कोई खाता नहीं, कोई ट्रैकिंग नहीं, इंटरनेट नहीं और आपका डेटा कहीं नहीं जाता।',
+  'settings.privacyBody': 'MathBolt सब कुछ केवल इस डिवाइस पर रखता है। कोई खाता नहीं, कोई ट्रैकिंग नहीं, इंटरनेट नहीं और आपका डेटा कहीं नहीं जाता।',
   'settings.about': 'जानकारी',
   'settings.version': 'संस्करण {version}',
   'settings.offline': 'पूरी तरह ऑफ़लाइन काम करता है',

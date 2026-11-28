@@ -3,7 +3,7 @@
  * these keys, so a partially translated language never shows a raw key.
  */
 export const en = {
-  'app.name': 'ARU Math Workout',
+  'app.name': 'MathBolt',
 
   'nav.home': 'Home',
   'nav.practice': 'Practice',
@@ -147,7 +147,7 @@ export const en = {
   'results.practiceIncorrect': 'Practice incorrect ({count})',
   'results.home': 'Return home',
   'results.share': 'Share result',
-  'results.shareText': 'I scored {score} with {accuracy}% accuracy in {mode} on ARU Math Workout!',
+  'results.shareText': 'I scored {score} with {accuracy}% accuracy in {mode} on MathBolt!',
   'results.perfect': 'Perfect run! Flawless.',
   'results.great': 'Strong work - keep the momentum.',
   'results.good': 'Solid effort, one step at a time.',
@@ -253,7 +253,7 @@ export const en = {
   'settings.export': 'Export data',
   'settings.exportDone': 'Share sheet opened with your data',
   'settings.privacy': 'Privacy',
-  'settings.privacyBody': 'ARU Math Workout stores everything on this device only. No account, no tracking, no internet access and no data ever leaves your phone.',
+  'settings.privacyBody': 'MathBolt stores everything on this device only. No account, no tracking, no internet access and no data ever leaves your phone.',
   'settings.about': 'About',
   'settings.version': 'Version {version}',
   'settings.offline': 'Works fully offline',

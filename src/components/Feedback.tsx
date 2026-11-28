@@ -34,18 +34,18 @@ export function ToastHost() {
           flexDirection: 'row',
           alignItems: 'center',
           gap: '8px',
-          paddingLeft: '16px',
-          paddingRight: '16px',
+          paddingLeft: '18px',
+          paddingRight: '18px',
           paddingTop: '11px',
           paddingBottom: '11px',
-          borderRadius: '18px',
+          borderRadius: '999px',
           backgroundColor: theme.glass,
           backgroundImage: theme.glassGradient,
           borderWidth: '1px',
           borderStyle: 'solid',
           borderColor: theme.glassBorder,
           boxShadow: theme.shadowUp,
-          maxWidth: '330px',
+          maxWidth: '340px',
         }}
       >
         <Icon name="check" size={16} color={theme.success} />
@@ -104,10 +104,11 @@ export function ConfirmSheet({
         <DialogContent
           style={{
             width: '100%',
+            maxWidth: '520px',
             backgroundColor: theme.elevated,
             backgroundImage: theme.glassGradient,
-            borderTopLeftRadius: '28px',
-            borderTopRightRadius: '28px',
+            borderTopLeftRadius: '30px',
+            borderTopRightRadius: '30px',
             borderWidth: '1px',
             borderStyle: 'solid',
             borderColor: theme.glassBorder,

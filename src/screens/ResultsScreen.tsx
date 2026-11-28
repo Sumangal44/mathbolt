@@ -2,6 +2,7 @@ import { Screen, Card, SectionHeader, StatTile, Button, Ring, EmptyState } from 
 import { Icon } from '../components/Icon.js';
 import { useApp } from '../app/providers/AppStore.js';
 import { getMode } from '../features/modes.js';
+import { chunkRows, useViewport } from '../utils/viewport.js';
 import type { MessageKey } from '../services/localization/index.js';
 
 function messageKeyFor(accuracy: number): MessageKey {
@@ -28,6 +29,7 @@ function formatMs(ms: number): string {
 /** Score, accuracy, XP, achievements and the follow-up actions. */
 export function ResultsScreen() {
   const { results, theme, t, setTab, startWorkout, tapFeedback } = useApp();
+  const vp = useViewport();
 
   if (!results) {
     return (
@@ -178,62 +180,36 @@ export function ResultsScreen() {
       </Card>
 
       {/* stats */}
-      <view style={{ display: 'flex', flexDirection: 'row', marginTop: '14px' }}>
-        <StatTile
-          label={t('results.attempted')}
-          value={`${summary.records.length}`}
-          icon="grid"
-          accent={theme.primary}
-        />
-        <StatTile
-          label={t('results.correct')}
-          value={`${summary.correct}`}
-          suffix={`/${summary.records.length}`}
-          icon="check"
-          accent={theme.success}
-        />
-      </view>
-      <view style={{ display: 'flex', flexDirection: 'row' }}>
-        <StatTile
-          label={t('results.incorrect')}
-          value={`${summary.incorrect}`}
-          icon="close"
-          accent={theme.error}
-        />
-        <StatTile
-          label={t('results.accuracy')}
-          value={`${summary.accuracy}%`}
-          icon="target"
-          accent={theme.primary}
-        />
-      </view>
-      <view style={{ display: 'flex', flexDirection: 'row' }}>
-        <StatTile
-          label={t('results.qpm')}
-          value={`${summary.questionsPerMinute}`}
-          icon="bolt"
-          accent={theme.primarySoft}
-        />
-        <StatTile
-          label={t('results.avgTime')}
-          value={formatMs(summary.averageMs)}
-          icon="clock"
-        />
-      </view>
-      <view style={{ display: 'flex', flexDirection: 'row' }}>
-        <StatTile
-          label={t('results.fastestCorrect')}
-          value={formatMs(summary.fastestCorrectMs)}
-          icon="zap"
-          accent={theme.warning}
-        />
-        <StatTile
-          label={t('results.xp')}
-          value={`+${summary.xp}`}
-          suffix={` · ${formatDuration(summary.totalMs)}`}
-          icon="star"
-          accent={theme.primary}
-        />
+      <view style={{ display: 'flex', flexDirection: 'column', gap: '10px', marginTop: '14px' }}>
+        {chunkRows(
+          [
+            { key: 'attempted', label: t('results.attempted'), value: `${summary.records.length}`, icon: 'grid', accent: theme.primary },
+            { key: 'correct', label: t('results.correct'), value: `${summary.correct}`, suffix: `/${summary.records.length}`, icon: 'check', accent: theme.success },
+            { key: 'incorrect', label: t('results.incorrect'), value: `${summary.incorrect}`, icon: 'close', accent: theme.error },
+            { key: 'accuracy', label: t('results.accuracy'), value: `${summary.accuracy}%`, icon: 'target', accent: theme.primary },
+            { key: 'qpm', label: t('results.qpm'), value: `${summary.questionsPerMinute}`, icon: 'bolt', accent: theme.primarySoft },
+            { key: 'avgTime', label: t('results.avgTime'), value: formatMs(summary.averageMs), icon: 'clock', accent: theme.primary },
+            { key: 'fastest', label: t('results.fastestCorrect'), value: formatMs(summary.fastestCorrectMs), icon: 'zap', accent: theme.warning },
+            { key: 'xp', label: t('results.xp'), value: `+${summary.xp}`, suffix: ` · ${formatDuration(summary.totalMs)}`, icon: 'star', accent: theme.primary },
+          ],
+          vp.isTablet ? 4 : 2,
+        ).map((row, rowIndex) => (
+          <view
+            key={`res-stat-row-${rowIndex}`}
+            style={{ width: '100%', display: 'flex', flexDirection: 'row', gap: '10px' }}
+          >
+            {row.map((item) => (
+              <StatTile
+                key={item.key}
+                label={item.label}
+                value={item.value}
+                suffix={item.suffix}
+                icon={item.icon}
+                accent={item.accent}
+              />
+            ))}
+          </view>
+        ))}
       </view>
 
       {/* achievements */}
