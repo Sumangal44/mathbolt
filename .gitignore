@@ -21,3 +21,6 @@ android/app/build/
 android/build/
 android/local.properties
 *.keystore
+
+# Netlify
+.netlify/
