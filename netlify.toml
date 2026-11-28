@@ -1,5 +1,12 @@
 "$schema" = "https://open-api.netlify.com/netlify.schema.json"
 
 [build]
-  publish = "docs"
+  # The site is static HTML living in docs/ — there is no build step.
+  #
+  # Netlify resolves `publish` relative to `base`, so with base = "docs"
+  # publishing "docs" would look for docs/docs (which does not exist).
+  # Publishing the base directory itself deploys docs/ correctly.
+  base = "docs"
+  command = "echo 'Static site — no build step'"
+  publish = "."
   ignore = "exit 0"
