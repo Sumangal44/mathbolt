@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Privacy Policy — MathBolt</title>
-  <link rel="icon" type="image/png" href="./assets/mathbolt-logo.png" />
+  <link rel="icon" type="image/png" href="./assets/web/mathbolt-logo.png" />
   <style>
     :root {
       color-scheme: light dark;
@@ -94,7 +94,7 @@
 <body>
   <nav class="nav">
     <a class="brand" href="./index.html">
-      <img src="./assets/mathbolt-logo.png" alt="MathBolt" />
+      <img src="./assets/web/mathbolt-logo.png" data-cl-id="mathbolt-logo" data-cl-width="128" width="32" height="32" decoding="async" alt="MathBolt" />
       <span>MathBolt</span>
     </a>
     <div style="display: flex; gap: 8px; align-items: center;">
@@ -123,11 +123,13 @@
     <p>Because MathBolt collects zero personal information and operates entirely offline on the user's device, it is safe for learners of all ages.</p>
 
     <h2>6. Contact</h2>
-    <p>Questions or feedback? Email <a href="mailto:sumangalkaran44@gmail.com">sumangalkaran44@gmail.com</a> or visit <a href="https://github.com/Sumangal44/mathworkout">github.com/Sumangal44/mathworkout</a>.</p>
+    <p>Questions or feedback? Email <a href="mailto:sumangalkaran44@gmail.com">sumangalkaran44@gmail.com</a> or visit <a href="https://github.com/Sumangal44/mathbolt">github.com/Sumangal44/mathbolt</a>.</p>
   </main>
 
+  <script src="./cloudinary-config.js"></script>
   <script>
     (function () {
+      if (window.MATHBOLT_MEDIA) window.MATHBOLT_MEDIA.apply();
       const root = document.documentElement;
       const btn = document.getElementById('themeToggle');
       const prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
