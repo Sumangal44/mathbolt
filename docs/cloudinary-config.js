@@ -1,15 +1,9 @@
 /**
- * MathBolt web media delivery config.
- *
- * By default (`cloudName: ''`), pages serve web-compressed assets from ./assets/web/.
- * To deliver media via Cloudinary CDN (`f_auto,q_auto` AVIF/WebP + adaptive MP4):
- * 1. Upload the 6 files in `assets/` into a `mathbolt/` folder in Cloudinary:
- *    mathbolt-logo, mathbolt-promo, 01-home-rank, 02-workout-keypad,
- *    03-tables-cheatsheets, 04-rank-ladder-badges
- * 2. Set `cloudName` below to your Cloudinary cloud name (e.g. 'demo').
+ * MathBolt web media delivery config (Cloudinary CDN).
+ * Public `cloudName` only — never store API keys or secrets in client files.
  */
 window.MATHBOLT_MEDIA = {
-  cloudName: '',
+  cloudName: 'dmeroa8nx',
   folder: 'mathbolt',
   url(type, publicId, transforms, ext) {
     if (!this.cloudName) return null;
@@ -28,23 +22,31 @@ window.MATHBOLT_MEDIA = {
       if (type === 'video') {
         const videoUrl = this.url('video', id, `f_auto,q_auto${widthTr}`, 'mp4');
         const posterUrl = this.url('video', id, `f_auto,q_auto,so_0${widthTr}`, 'jpg');
-        if (posterUrl) el.setAttribute('poster', posterUrl);
-        if (videoUrl) el.setAttribute('src', videoUrl);
+        if (posterUrl && el.getAttribute('poster') !== posterUrl) {
+          el.setAttribute('poster', posterUrl);
+        }
+        if (videoUrl && el.getAttribute('src') !== videoUrl) {
+          el.setAttribute('src', videoUrl);
+        }
         return;
       }
 
       const imgUrl = this.url('image', id, `f_auto,q_auto${widthTr}`);
-      if (imgUrl && el.tagName === 'IMG') {
+      if (imgUrl && el.tagName === 'IMG' && el.getAttribute('src') !== imgUrl) {
         el.setAttribute('src', imgUrl);
       }
       if (el.hasAttribute('data-shot')) {
         const fullUrl = this.url('image', id, 'f_auto,q_auto,w_1080');
-        if (fullUrl) el.setAttribute('data-shot', fullUrl);
+        if (fullUrl && el.getAttribute('data-shot') !== fullUrl) {
+          el.setAttribute('data-shot', fullUrl);
+        }
       }
     });
 
     const icon = document.querySelector('link[rel="icon"]');
     const iconUrl = this.url('image', 'mathbolt-logo', 'f_auto,q_auto,w_128');
-    if (icon && iconUrl) icon.setAttribute('href', iconUrl);
+    if (icon && iconUrl && icon.getAttribute('href') !== iconUrl) {
+      icon.setAttribute('href', iconUrl);
+    }
   },
 };
