@@ -181,13 +181,11 @@ jobs:
           cat > notes.md <<EOF
           ## ⚡ MathBolt v${VERSION}
 
-          | | |
-          |---|---|
-          | 📦 **Download APK** | [MathBolt.apk](${apk_url}) — direct download, Android 7.0+ |
-          | 🌐 **Website** | https://mathbolt.netlify.app |
-          | 🔒 **Privacy Policy** | https://mathbolt.netlify.app/privacy.html |
-          | 🤖 **Google Play** | https://play.google.com/store/apps/details?id=com.aru.mathworkout |
-          | 🍎 **App Store** | https://apps.apple.com/app/mathbolt |
+          - 📦 **Download APK**: [MathBolt.apk](${apk_url}) — direct download, Android 7.0+, no store required
+          - 🌐 **Website**: https://mathbolt.netlify.app
+          - 🔒 **Privacy Policy**: https://mathbolt.netlify.app/privacy.html
+          - 🤖 **Google Play**: https://play.google.com/store/apps/details?id=com.aru.mathworkout
+          - 🍎 **App Store**: https://apps.apple.com/app/mathbolt
 
           100% free · zero ads · zero tracking · works fully offline.
 
