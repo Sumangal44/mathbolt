@@ -1,0 +1,205 @@
+name: 📦 Release APK
+
+# Two ways to cut a release:
+#   1. Actions → "Release APK" → Run workflow  (bumps the patch version, commits,
+#      tags vX.Y.Z, builds the APK and publishes the release — all in one run)
+#   2. git tag vX.Y.Z && git push origin vX.Y.Z  (builds that tag and publishes)
+#
+# Optional repository secrets (Android keystore). Without them a throwaway
+# self-signed keystore is generated so the APK is still installable:
+#   ANDROID_KEYSTORE_BASE64     base64 of release.keystore
+#   ANDROID_KEYSTORE_PASSWORD   store password
+#   ANDROID_KEY_ALIAS           key alias
+#   ANDROID_KEYSTORE_PASSWORD_KEY / ANDROID_KEY_PASSWORD  key password
+
+on:
+  push:
+    tags:
+      - "v*"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  version:
+    name: Resolve version
+    runs-on: ubuntu-latest
+    outputs:
+      version: ${{ steps.meta.outputs.version }}
+      tag: ${{ steps.meta.outputs.tag }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Bump version, commit and tag
+        if: github.event_name == 'workflow_dispatch'
+        env:
+          BRANCH: ${{ github.ref_name }}
+        run: |
+          set -euo pipefail
+
+          # Newest of {versionName in build.gradle.kts, latest v* tag}, then +1 patch.
+          gradle_v="$(sed -n 's/.*versionName = "\(.*\)".*/\1/p' android/app/build.gradle.kts)"
+          tag_v="$(git tag -l 'v*' --sort=-v:refname | head -n 1)"
+          tag_v="${tag_v#v}"
+          base="$(printf '%s\n%s\n' "$gradle_v" "$tag_v" | grep -E '^[0-9]+\.[0-9]+\.[0-9]+$' | sort -V | tail -n 1)"
+
+          IFS=. read -r major minor patch <<<"$base"
+          patch=$((patch + 1))
+          version="${major}.${minor}.${patch}"
+          code=$((major * 10000 + minor * 100 + patch))
+
+          sed -i -E "s/^([[:space:]]*versionCode = ).*$/\1${code}/" android/app/build.gradle.kts
+          sed -i -E "s/^([[:space:]]*versionName = ).*$/\1\"${version}\"/" android/app/build.gradle.kts
+          sed -i -E "s/^([[:space:]]*\"version\": \")[^\"]*\"/\1${version}\"/" package.json
+
+          grep -q "\"version\": \"${version}\"" package.json
+          grep -q "versionName = \"${version}\"" android/app/build.gradle.kts
+
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add android/app/build.gradle.kts package.json
+          git commit -m "chore(release): v${version}"
+          git tag -a "v${version}" -m "MathBolt v${version}"
+          # GITHUB_TOKEN pushes do not start new workflow runs, so this same run
+          # continues into the build/release jobs below.
+          git push origin "HEAD:refs/heads/${BRANCH}" "v${version}"
+
+          echo "Bumped ${base} -> ${version} (versionCode ${code})"
+
+      - name: Resolve version
+        id: meta
+        run: |
+          set -euo pipefail
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
+            version="$(sed -n 's/.*versionName = "\(.*\)".*/\1/p' android/app/build.gradle.kts)"
+          else
+            version="${GITHUB_REF_NAME#v}"
+          fi
+          echo "version=${version}" >> "$GITHUB_OUTPUT"
+          echo "tag=v${version}" >> "$GITHUB_OUTPUT"
+          echo "Releasing v${version}"
+
+  build:
+    name: Build APK
+    needs: version
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout release tag
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ needs.version.outputs.tag }}
+
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Build Lynx bundle
+        run: |
+          npm ci
+          npm run android:bundle
+
+      - name: Set up Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v4
+
+      - name: Install Android SDK packages
+        run: |
+          yes | sdkmanager --licenses > /dev/null || true
+          sdkmanager "platforms;android-35" "build-tools;36.0.0"
+
+      - name: Configure signing
+        env:
+          ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: |
+          set -euo pipefail
+          if [ -n "${ANDROID_KEYSTORE_BASE64}" ]; then
+            printf '%s' "${ANDROID_KEYSTORE_BASE64}" | base64 --decode > android/release.keystore
+            mkdir -p "$HOME/.gradle"
+            {
+              echo "RELEASE_STORE_PASSWORD=${ANDROID_KEYSTORE_PASSWORD}"
+              echo "RELEASE_KEY_ALIAS=${ANDROID_KEY_ALIAS:-aru}"
+              echo "RELEASE_KEY_PASSWORD=${ANDROID_KEY_PASSWORD}"
+            } >> "$HOME/.gradle/gradle.properties"
+          else
+            echo "::warning::No ANDROID_KEYSTORE_BASE64 secret — generating a throwaway self-signed keystore."
+            bash android/scripts/make-keystore.sh
+          fi
+
+      - name: Build release APK
+        working-directory: android
+        run: ./gradlew :app:assembleRelease --no-daemon
+
+      - name: Collect APK
+        run: cp android/app/build/outputs/apk/release/app-release.apk MathBolt.apk
+
+      - name: Upload APK artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: MathBolt-${{ needs.version.outputs.version }}
+          path: MathBolt.apk
+          if-no-files-found: error
+
+  release:
+    name: Publish release
+    needs: [version, build]
+    runs-on: ubuntu-latest
+    steps:
+      - name: Download APK
+        uses: actions/download-artifact@v4
+        with:
+          name: MathBolt-${{ needs.version.outputs.version }}
+          path: dist
+
+      - name: Create GitHub release with APK
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          VERSION: ${{ needs.version.outputs.version }}
+          TAG: ${{ needs.version.outputs.tag }}
+        run: |
+          set -euo pipefail
+          apk_url="https://github.com/${GH_REPO}/releases/download/${TAG}/MathBolt.apk"
+
+          cat > notes.md <<EOF
+          ## ⚡ MathBolt v${VERSION}
+
+          | | |
+          |---|---|
+          | 📦 **Download APK** | [MathBolt.apk](${apk_url}) — direct download, Android 7.0+ |
+          | 🌐 **Website** | https://mathbolt.netlify.app |
+          | 🔒 **Privacy Policy** | https://mathbolt.netlify.app/privacy.html |
+          | 🤖 **Google Play** | https://play.google.com/store/apps/details?id=com.aru.mathworkout |
+          | 🍎 **App Store** | https://apps.apple.com/app/mathbolt |
+
+          100% free · zero ads · zero tracking · works fully offline.
+
+          **Full Changelog**: https://github.com/${GH_REPO}/commits/${TAG}
+          EOF
+
+          if gh release view "${TAG}" > /dev/null 2>&1; then
+            gh release upload "${TAG}" dist/MathBolt.apk --clobber
+            echo "Release ${TAG} already existed — APK asset refreshed."
+          else
+            gh release create "${TAG}" dist/MathBolt.apk \
+              --title "MathBolt v${VERSION}" \
+              --notes-file notes.md
+            echo "Release ${TAG} published with APK attached."
+          fi
