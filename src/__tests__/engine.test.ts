@@ -30,6 +30,10 @@ import {
   tableEntries,
   tablesInRange,
 } from '../features/multiplication/tables';
+import { ACHIEVEMENTS } from '../services/scoring/achievements';
+import { BADGE_PALETTES } from '../components/AchievementBadge';
+import { RANKS, formatRankRange, rankFromXp, weeklyLeaderboard } from '../services/scoring/ranks';
+import { emptyProfile } from '../services/storage/schema';
 
 const ALL_MODES: ModeId[] = MODES.map((m) => m.id);
 
@@ -537,5 +541,38 @@ describe('expanded curriculum, challenges, and learning library', () => {
     const fifty = tableEntries(50, 50);
     expect(fifty).toHaveLength(50);
     expect(fifty[49]).toEqual({ left: 50, right: 50, product: 2500 });
+  });
+
+  test('every achievement has a matching custom SVG badge palette', () => {
+    expect(ACHIEVEMENTS.length).toBe(16);
+    for (const ach of ACHIEVEMENTS) {
+      expect(BADGE_PALETTES[ach.id]).toBeDefined();
+    }
+  });
+
+  test('competitive rank ladder resolves all 15 tiers and XP boundaries', () => {
+    expect(RANKS).toHaveLength(15);
+    expect(rankFromXp(0).rank.id).toBe('iron');
+    expect(rankFromXp(499).rank.id).toBe('iron');
+    expect(rankFromXp(500).rank.id).toBe('copper');
+    expect(rankFromXp(1000).rank.id).toBe('bronze');
+    expect(rankFromXp(2000).rank.id).toBe('silver');
+    expect(rankFromXp(3500).rank.id).toBe('gold');
+    expect(rankFromXp(5500).rank.id).toBe('platinum');
+    expect(rankFromXp(8000).rank.id).toBe('emerald');
+    expect(rankFromXp(11000).rank.id).toBe('ruby');
+    expect(rankFromXp(14500).rank.id).toBe('sapphire');
+    expect(rankFromXp(18500).rank.id).toBe('amethyst');
+    expect(rankFromXp(23000).rank.id).toBe('diamond');
+    expect(rankFromXp(30000).rank.id).toBe('master');
+    expect(rankFromXp(40000).rank.id).toBe('grandmaster');
+    expect(rankFromXp(55000).rank.id).toBe('legend');
+    expect(rankFromXp(75000).rank.id).toBe('mythic');
+    expect(rankFromXp(75000).nextRank).toBeNull();
+    expect(formatRankRange(RANKS[0])).toBe('0–499 XP');
+    expect(formatRankRange(RANKS[14])).toBe('75,000+ XP');
+
+    const board = weeklyLeaderboard(emptyProfile(), 'You');
+    expect(board.some((entry) => entry.isUser)).toBe(true);
   });
 });

@@ -135,6 +135,9 @@ export interface WorkoutSummary {
   previousAttemptAvgMs?: number;
   endedOnMistake?: boolean;
   challengeDate?: string;
+  previousRankId?: string;
+  newRankId?: string;
+  rankedUp?: boolean;
 }
 
 export interface TableMastery {

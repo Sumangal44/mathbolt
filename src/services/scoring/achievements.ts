@@ -16,7 +16,11 @@ export interface AchievementContext {
 
 export const ACHIEVEMENTS: readonly AchievementDef[] = [
   { id: 'first_workout', xp: 25, test: (c) => c.profile.totalSessions >= 1 },
+  { id: 'streak_3', xp: 40, test: (c) => c.profile.streak.current >= 3 },
+  { id: 'streak_7', xp: 75, test: (c) => c.profile.streak.current >= 7 },
+  { id: 'streak_30', xp: 250, test: (c) => c.profile.streak.current >= 30 },
   { id: 'questions_100', xp: 50, test: (c) => c.profile.totalQuestions >= 100 },
+  { id: 'questions_500', xp: 100, test: (c) => c.profile.totalQuestions >= 500 },
   { id: 'questions_1000', xp: 150, test: (c) => c.profile.totalQuestions >= 1000 },
   { id: 'questions_5000', xp: 400, test: (c) => c.profile.totalQuestions >= 5000 },
   {
@@ -47,8 +51,6 @@ export const ACHIEVEMENTS: readonly AchievementDef[] = [
       return mastered >= 10;
     },
   },
-  { id: 'streak_7', xp: 75, test: (c) => c.profile.streak.current >= 7 },
-  { id: 'streak_30', xp: 250, test: (c) => c.profile.streak.current >= 30 },
   {
     id: 'mental_expert',
     xp: 200,
@@ -57,7 +59,18 @@ export const ACHIEVEMENTS: readonly AchievementDef[] = [
       return !!bucket && bucket.attempted >= 20 && bucket.correct / bucket.attempted >= 0.9;
     },
   },
+  { id: 'daily_challenger', xp: 60, test: (c) => c.profile.challengeStreak >= 1 },
   { id: 'challenge_streak', xp: 175, test: (c) => c.profile.challengeStreak >= 7 },
+  {
+    id: 'lessons_5',
+    xp: 80,
+    test: (c) => Object.values(c.profile.lessons).filter(Boolean).length >= 5,
+  },
+  {
+    id: 'lessons_all',
+    xp: 200,
+    test: (c) => Object.values(c.profile.lessons).filter(Boolean).length >= 10,
+  },
 ];
 
 export const ACHIEVEMENT_IDS = ACHIEVEMENTS.map((a) => a.id);

@@ -32,6 +32,7 @@ import { storageGetAll, storageSet } from '../../services/storage/native.js';
 import { createTranslator, type MessageKey } from '../../services/localization/index.js';
 import { themes, type Theme } from '../../theme/tokens.js';
 import { evaluateAchievements } from '../../services/scoring/achievements.js';
+import { rankFromXp } from '../../services/scoring/ranks.js';
 import { isConsecutiveDay } from '../../services/analytics/selectors.js';
 import { todayKey } from '../../utils/date.js';
 import { appendInput } from '../../features/evaluate.js';
@@ -473,9 +474,11 @@ export function AppProvider({ children }: { children: ReactNode }) {
       }
 
       const streak = next.streak;
+      let streakBonus = 0;
       if (streak.lastDay !== day) {
         streak.current = isConsecutiveDay(streak.lastDay, day) ? streak.current + 1 : 1;
         streak.lastDay = day;
+        streakBonus = Math.min(100, streak.current * 10);
       }
       if (!streak.days.includes(day)) streak.days = [...streak.days, day].slice(-365);
       if (streak.current > streak.best) streak.best = streak.current;
@@ -486,14 +489,21 @@ export function AppProvider({ children }: { children: ReactNode }) {
         next.lastChallengeDay = summary.challengeDate;
       }
 
+      const prevRank = rankFromXp(current.xp).rank;
       const evaluation = evaluateAchievements({ profile: next, session });
       for (const id of evaluation.newlyUnlocked) next.achievements[id] = Date.now();
-      next.xp += summary.xp + evaluation.bonusXp;
+      const totalXpGained = summary.xp + evaluation.bonusXp + streakBonus;
+      next.xp += totalXpGained;
+      const nextRank = rankFromXp(next.xp).rank;
+
+      summary.previousRankId = prevRank.id;
+      summary.newRankId = nextRank.id;
+      summary.rankedUp = prevRank.id !== nextRank.id;
 
       setProfile(next);
       profileRef.current = next;
 
-      return { unlocked: evaluation.newlyUnlocked, xpGained: summary.xp + evaluation.bonusXp };
+      return { unlocked: evaluation.newlyUnlocked, xpGained: totalXpGained };
     },
     [],
   );

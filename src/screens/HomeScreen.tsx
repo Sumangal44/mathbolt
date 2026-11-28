@@ -1,9 +1,12 @@
 import { Screen, Card, SectionHeader, StatTile, Button, Ring, ProgressBar, EmptyState } from '../components/UI.js';
 import { Icon } from '../components/Icon.js';
 import { MathBoltLogo } from '../components/MathBoltLogo.js';
+import { AchievementBadge, BADGE_PALETTES } from '../components/AchievementBadge.js';
+import { RankBadge } from '../components/RankBadge.js';
 import { WeeklyBarChart } from '../components/Charts.js';
 import { useApp } from '../app/providers/AppStore.js';
-import { levelFromXp } from '../services/scoring/xp.js';
+import { ACHIEVEMENTS } from '../services/scoring/achievements.js';
+import { rankFromXp } from '../services/scoring/ranks.js';
 import { dailySeries, recentSessions, weekdayLabelKey } from '../services/analytics/selectors.js';
 import { dayPart, daysBetween, todayKey } from '../utils/date.js';
 import { chunkRows, useViewport } from '../utils/viewport.js';
@@ -22,7 +25,8 @@ export function HomeScreen() {
 
   const today = todayKey();
   const day = dayPart();
-  const levelInfo = levelFromXp(profile.xp);
+  const rankInfo = rankFromXp(profile.xp);
+  const rankLabel = t(`rank.${rankInfo.rank.id}` as MessageKey);
   const overallAccuracy =
     profile.totalQuestions > 0
       ? Math.round((profile.totalCorrect / profile.totalQuestions) * 100)
@@ -79,10 +83,14 @@ export function HomeScreen() {
     push({ name: 'config', mode });
   };
 
-  const unlocked = Object.entries(profile.achievements)
-    .sort((a, b) => b[1] - a[1])
-    .map(([id]) => id)
-    .slice(0, 6);
+  const orderedAchievements = ACHIEVEMENTS.slice().sort((a, b) => {
+    const ua = profile.achievements[a.id] ? 1 : 0;
+    const ub = profile.achievements[b.id] ? 1 : 0;
+    return ub - ua;
+  });
+  const unlockedCount = orderedAchievements.filter((a) => Boolean(profile.achievements[a.id])).length;
+  const badgeCols = vp.isTablet ? 8 : vp.compactWidth ? 3 : 4;
+  const badgeRows = chunkRows(orderedAchievements, badgeCols);
 
   const recent = recentSessions(profile, 3);
   const quickRows = chunkRows(QUICK_MODES, vp.isTablet ? 4 : 2);
@@ -151,21 +159,25 @@ export function HomeScreen() {
             }}
             className="aru-pressable"
             style={{
-              width: '38px',
               height: '38px',
+              paddingLeft: '8px',
+              paddingRight: '11px',
               borderRadius: '19px',
-              backgroundImage: `linear-gradient(135deg, ${theme.primarySoft}, ${theme.primary})`,
+              backgroundColor: theme.glassSurface,
+              backgroundImage: theme.glassGradient,
               borderWidth: '1px',
               borderStyle: 'solid',
-              borderColor: 'rgba(255, 255, 255, 0.34)',
-              boxShadow: `0 6px 14px ${theme.primary}44`,
+              borderColor: `${rankInfo.rank.color}55`,
+              boxShadow: theme.shadowUp,
               display: 'flex',
+              flexDirection: 'row',
               alignItems: 'center',
-              justifyContent: 'center',
+              gap: '5px',
             }}
           >
-            <text style={{ fontSize: '13.5px', fontWeight: '800', color: '#FFFFFF' }}>
-              {`L${levelInfo.level}`}
+            <RankBadge id={rankInfo.rank.id} size={24} />
+            <text style={{ fontSize: '12.5px', fontWeight: '800', color: theme.text }}>
+              {rankLabel}
             </text>
           </view>
         </view>
@@ -252,25 +264,31 @@ export function HomeScreen() {
         </view>
       </view>
 
-      {/* level */}
-      <Card style={{ flexDirection: 'row', alignItems: 'center' }}>
-        <Ring percent={levelInfo.percent} size={84} thickness={9}>
-          <text style={{ fontSize: '24px', fontWeight: '800', color: theme.primary }}>
-            {`${levelInfo.level}`}
-          </text>
+      {/* competitive rank */}
+      <Card
+        onPress={() => setTab('progress')}
+        style={{ flexDirection: 'row', alignItems: 'center' }}
+      >
+        <Ring percent={rankInfo.percent} size={86} thickness={8} color={rankInfo.rank.color}>
+          <RankBadge id={rankInfo.rank.id} size={50} />
         </Ring>
         <view style={{ flexGrow: 1, flexShrink: 1, flexBasis: '0px', marginLeft: '16px', display: 'flex', flexDirection: 'column' }}>
-          <text style={{ fontSize: '16px', fontWeight: '800', color: theme.text }}>
-            {t('level.title', { level: levelInfo.level })}
+          <text style={{ fontSize: '11px', fontWeight: '800', color: rankInfo.rank.color, letterSpacing: '0.5px' }}>
+            {`${t('rank.current').toUpperCase()} · #${rankInfo.rank.tierLabel}`}
           </text>
-          <text style={{ fontSize: '12.5px', color: theme.muted, marginTop: '3px' }}>
-            {t('level.nextIn', {
-              xp: Math.max(0, levelInfo.needed - levelInfo.into),
-              level: levelInfo.level + 1,
-            })}
+          <text style={{ fontSize: '18px', fontWeight: '800', color: theme.text, marginTop: '1px' }}>
+            {rankLabel}
+          </text>
+          <text style={{ fontSize: '12.5px', color: theme.muted, marginTop: '2px' }}>
+            {rankInfo.nextRank
+              ? t('rank.nextIn', {
+                  xp: rankInfo.toNext.toLocaleString('en-US'),
+                  rank: t(`rank.${rankInfo.nextRank.id}` as MessageKey),
+                })
+              : t('rank.maxReached')}
           </text>
           <view style={{ marginTop: '10px' }}>
-            <ProgressBar percent={levelInfo.percent} height={7} />
+            <ProgressBar percent={rankInfo.percent} height={7} color={rankInfo.rank.color} />
           </view>
         </view>
         <view
@@ -281,11 +299,11 @@ export function HomeScreen() {
             paddingTop: '6px',
             paddingBottom: '6px',
             borderRadius: '12px',
-            backgroundColor: `${theme.primary}16`,
+            backgroundColor: `${rankInfo.rank.color}1C`,
           }}
         >
-          <text style={{ fontSize: '13px', fontWeight: '800', color: theme.primary }}>
-            {`${profile.xp} ${t('xp.label')}`}
+          <text style={{ fontSize: '12.5px', fontWeight: '800', color: rankInfo.rank.color }}>
+            {`${profile.xp.toLocaleString('en-US')} ${t('xp.label')}`}
           </text>
         </view>
       </Card>
@@ -503,63 +521,74 @@ export function HomeScreen() {
 
       {/* achievements */}
       <SectionHeader
-        title={t('home.achievements')}
-        actionLabel={unlocked.length > 0 ? t('common.viewAll') : undefined}
-        onAction={unlocked.length > 0 ? () => setTab('progress') : undefined}
+        title={`${t('home.achievements')} · ${unlockedCount}/${ACHIEVEMENTS.length}`}
+        actionLabel={t('common.viewAll')}
+        onAction={() => setTab('progress')}
       />
-      {unlocked.length === 0 ? (
-        <Card style={{ alignItems: 'center', paddingTop: '20px', paddingBottom: '20px' }}>
-          <Icon name="medal" size={26} color={theme.muted} />
-          <text
-            style={{ width: '100%', fontSize: '13px', color: theme.muted, marginTop: '8px', textAlign: 'center' }}
+      <Card style={{ padding: vp.compactWidth ? '12px' : '14px', gap: '12px' }}>
+        {badgeRows.map((row, rowIndex) => (
+          <view
+            key={`home-badge-row-${rowIndex}`}
+            style={{ width: '100%', display: 'flex', flexDirection: 'row', gap: '8px' }}
           >
-            {t('home.noAchievements')}
-          </text>
-        </Card>
-      ) : (
-        <view style={{ display: 'flex', flexDirection: 'row', flexWrap: 'wrap' }}>
-          {unlocked.map((id) => (
-            <view
-              key={id}
-              style={{
-                display: 'flex',
-                flexDirection: 'column',
-                alignItems: 'center',
-                width: '100px',
-                paddingTop: '12px',
-                paddingBottom: '12px',
-                marginRight: '6px',
-                marginBottom: '8px',
-              }}
-            >
+            {row.map((ach) => {
+              const isUnlocked = Boolean(profile.achievements[ach.id]);
+              const palette = BADGE_PALETTES[ach.id];
+              return (
+                <view
+                  key={ach.id}
+                  bindtap={() => {
+                    tapFeedback();
+                    setTab('progress');
+                  }}
+                  className="aru-pressable"
+                  style={{
+                    flexGrow: 1,
+                    flexShrink: 1,
+                    flexBasis: '0px',
+                    display: 'flex',
+                    flexDirection: 'column',
+                    alignItems: 'center',
+                    paddingTop: '8px',
+                    paddingBottom: '8px',
+                    paddingLeft: '4px',
+                    paddingRight: '4px',
+                    borderRadius: '16px',
+                    backgroundColor: isUnlocked ? `${palette?.glow ?? theme.primary}14` : theme.inset,
+                    borderWidth: '1px',
+                    borderStyle: 'solid',
+                    borderColor: isUnlocked ? `${palette?.glow ?? theme.primary}44` : theme.insetBorder,
+                    boxShadow: isUnlocked ? theme.shadowUp : 'none',
+                  }}
+                >
+                  <AchievementBadge
+                    id={ach.id}
+                    unlocked={isUnlocked}
+                    size={vp.compactWidth ? 42 : 46}
+                  />
+                  <text
+                    style={{
+                      fontSize: '10.5px',
+                      color: isUnlocked ? theme.text : theme.muted,
+                      marginTop: '6px',
+                      textAlign: 'center',
+                      fontWeight: isUnlocked ? '700' : '600',
+                    }}
+                  >
+                    {t(`achievements.${ach.id}` as MessageKey)}
+                  </text>
+                </view>
+              );
+            })}
+            {Array.from({ length: badgeCols - row.length }).map((_, emptyIndex) => (
               <view
-                style={{
-                  width: '46px',
-                  height: '46px',
-                  borderRadius: '23px',
-                  backgroundColor: `${theme.warning}20`,
-                  display: 'flex',
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                }}
-              >
-                <Icon name="medal" size={22} color={theme.warning} />
-              </view>
-              <text
-                style={{
-                  fontSize: '11px',
-                  color: theme.text,
-                  marginTop: '6px',
-                  textAlign: 'center',
-                  fontWeight: '600',
-                }}
-              >
-                {t(`achievements.${id}` as MessageKey)}
-              </text>
-            </view>
-          ))}
-        </view>
-      )}
+                key={`home-badge-pad-${emptyIndex}`}
+                style={{ flexGrow: 1, flexShrink: 1, flexBasis: '0px' }}
+              />
+            ))}
+          </view>
+        ))}
+      </Card>
 
       {/* recent */}
       <SectionHeader title={t('home.recent')} />

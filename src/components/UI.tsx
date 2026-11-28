@@ -577,6 +577,7 @@ export function SegmentedControl<T extends string>({
   onChange: (value: T) => void;
 }) {
   const { theme, tapFeedback } = useApp();
+  const vp = useViewport();
   return (
     <view
       style={{
@@ -605,7 +606,11 @@ export function SegmentedControl<T extends string>({
               flexGrow: 1,
               flexShrink: 1,
               flexBasis: '0px',
-              height: '38px',
+              minHeight: '38px',
+              paddingTop: '6px',
+              paddingBottom: '6px',
+              paddingLeft: '6px',
+              paddingRight: '6px',
               borderRadius: '14px',
               display: 'flex',
               alignItems: 'center',
@@ -620,9 +625,10 @@ export function SegmentedControl<T extends string>({
           >
             <text
               style={{
-                fontSize: '13.5px',
+                fontSize: vp.compactWidth ? '12.5px' : '13.5px',
                 fontWeight: active ? '700' : '600',
                 color: active ? theme.text : theme.muted,
+                textAlign: 'center',
               }}
             >
               {option.label}

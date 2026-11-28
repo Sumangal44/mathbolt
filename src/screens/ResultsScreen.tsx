@@ -1,7 +1,10 @@
 import { Screen, Card, SectionHeader, StatTile, Button, Ring, EmptyState } from '../components/UI.js';
 import { Icon } from '../components/Icon.js';
+import { AchievementBadge } from '../components/AchievementBadge.js';
+import { RankBadge } from '../components/RankBadge.js';
 import { useApp } from '../app/providers/AppStore.js';
 import { getMode } from '../features/modes.js';
+import { getRankById, type RankId } from '../services/scoring/ranks.js';
 import { chunkRows, useViewport } from '../utils/viewport.js';
 import type { MessageKey } from '../services/localization/index.js';
 
@@ -51,6 +54,9 @@ export function ResultsScreen() {
   const modeLabel = t(meta.labelKey as MessageKey);
   const missed = summary.records.filter((r) => !r.correct);
   const showAnswers = config.showAnswers && missed.length > 0;
+  const promotedRank = summary.rankedUp && summary.newRankId
+    ? getRankById(summary.newRankId as RankId)
+    : null;
 
   const share = () => {
     'background only';
@@ -91,6 +97,33 @@ export function ResultsScreen() {
 
   return (
     <Screen title={t('results.title')} subtitle={`${modeLabel} · ${t(difficultyKey(config.difficulty))}`}>
+      {/* rank-up celebration */}
+      {promotedRank ? (
+        <Card
+          style={{
+            marginBottom: '14px',
+            flexDirection: 'row',
+            alignItems: 'center',
+            gap: '14px',
+            borderWidth: '1.5px',
+            borderColor: `${promotedRank.color}88`,
+            boxShadow: `0 12px 26px ${promotedRank.color}38`,
+          }}
+        >
+          <view className="mb-zap-pop">
+            <RankBadge id={promotedRank.id} size={64} />
+          </view>
+          <view style={{ flexGrow: 1, flexShrink: 1, flexBasis: '0px', display: 'flex', flexDirection: 'column' }}>
+            <text style={{ fontSize: '12px', fontWeight: '800', color: promotedRank.color, letterSpacing: '0.5px' }}>
+              {`${t('rank.rankUp').toUpperCase()} · #${promotedRank.tierLabel}`}
+            </text>
+            <text style={{ fontSize: '18px', fontWeight: '800', color: theme.text, marginTop: '2px' }}>
+              {t('rank.promoted', { rank: t(`rank.${promotedRank.id}` as MessageKey) })}
+            </text>
+          </view>
+        </Card>
+      ) : null}
+
       {/* headline */}
       <Card style={{ alignItems: 'center', paddingTop: '26px', paddingBottom: '26px' }}>
         <Ring percent={summary.accuracy} size={158} thickness={14}>
@@ -220,21 +253,9 @@ export function ResultsScreen() {
             {summary.newAchievements.map((id) => (
               <view
                 key={id}
-                style={{ display: 'flex', flexDirection: 'row', alignItems: 'center', gap: '10px' }}
+                style={{ display: 'flex', flexDirection: 'row', alignItems: 'center', gap: '12px' }}
               >
-                <view
-                  style={{
-                    width: '34px',
-                    height: '34px',
-                    borderRadius: '17px',
-                    backgroundColor: `${theme.warning}22`,
-                    display: 'flex',
-                    alignItems: 'center',
-                    justifyContent: 'center',
-                  }}
-                >
-                  <Icon name="medal" size={17} color={theme.warning} />
-                </view>
+                <AchievementBadge id={id} unlocked size={44} />
                 <view style={{ flexGrow: 1, flexShrink: 1, flexBasis: '0px', display: 'flex', flexDirection: 'column' }}>
                   <text style={{ fontSize: '14px', fontWeight: '700', color: theme.text }}>
                     {t(`achievements.${id}` as MessageKey)}
